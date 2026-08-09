@@ -1,0 +1,97 @@
+{
+  "generated_from": "Riftbound_Card_LIst_through_Vendetta.json (full card archive, not just logged decks)",
+  "last_updated": "2026-08-09",
+  "methodology": "Regex-scanned every Spell-type card's ability_text for 'play' + 'unit token(s)' or 'gear token(s)' phrasing, then manually reviewed every hit against actual game rules/practicality with the user before finalizing.",
+  "turn1_definition": {
+    "going_first": "energy <= 2 AND (type is Unit, type is Gear, or spell is in qualifying_spells below)",
+    "going_second": "energy <= 3 AND (type is Unit, type is Gear, or spell is in qualifying_spells below)"
+  },
+  "qualifying_spells": {
+    "Death Mark": {
+      "energy": 2,
+      "power": 1,
+      "set": "Vendetta",
+      "makes": "unit"
+    },
+    "Desert's Call": {
+      "energy": 2,
+      "power": null,
+      "set": "Spiritforged",
+      "makes": "unit"
+    },
+    "Guards!": {
+      "energy": 3,
+      "power": null,
+      "set": "Spiritforged",
+      "makes": "unit"
+    },
+    "Sprite Call": {
+      "energy": 3,
+      "power": null,
+      "set": "Origins",
+      "makes": "unit"
+    },
+    "Up from the Deep": {
+      "energy": 3,
+      "power": null,
+      "set": "Vendetta",
+      "makes": "unit"
+    }
+  },
+  "excluded_spells": {
+    "Mirror Image": {
+      "energy": 3,
+      "set": "Unleashed",
+      "detected_as": "unit-maker (plays a Reflection unit token)",
+      "excluded_because": "User ruling: requires an existing unit to copy, and is not something you would realistically play turn 1 despite technically being able to."
+    },
+    "Bushwhack": {
+      "energy": 2,
+      "set": "Spiritforged",
+      "detected_as": "gear-maker (plays a Gold gear token exhausted)",
+      "excluded_because": "User ruling: the gear token is a minor, exhausted side-effect. The card's real purpose (readying units as they enter) has no effect with nothing already in play, so it does not function as a real turn-1 development play."
+    },
+    "Blood Money": {
+      "energy": 2,
+      "set": "Spiritforged",
+      "detected_as": "gear-maker (kills a unit at a battlefield, then plays Gold gear token(s))",
+      "excluded_because": "User ruling: requires targeting a unit already at a battlefield, which normally can't exist yet on turn 1. Effectively dead as a turn-1 play."
+    },
+    "Wages of Pain": {
+      "energy": 3,
+      "set": "Spiritforged",
+      "detected_as": "gear-maker (deals damage to a unit at a battlefield, then plays Gold gear token)",
+      "excluded_because": "User ruling: same battlefield-targeting issue as Blood Money — no legal target exists turn 1."
+    },
+    "Deadly Flourish": {
+      "energy": 4,
+      "set": "Unleashed",
+      "detected_as": "gear-maker (kills an enemy unit, then plays Gold gear token)",
+      "excluded_because": "Already disqualified by cost alone — 4 energy exceeds the <=3 threshold for turn 1 going second."
+    }
+  },
+  "full_unit_maker_scan_all_costs": {
+    "Death Mark": 2,
+    "Desert's Call": 2,
+    "Guards!": 3,
+    "Sprite Call": 3,
+    "Up from the Deep": 3,
+    "Flurry of Feathers": 4,
+    "Iterative Design": 4,
+    "Production Surge": 4,
+    "Sprite Burst": 5,
+    "Arise!": 6,
+    "Recruit the Vanguard": 6,
+    "Mirror Image": "3 (excluded - see excluded_spells)"
+  },
+  "full_gear_maker_scan_all_costs": {
+    "Blood Money": "2 (excluded - see excluded_spells)",
+    "Bushwhack": "2 (excluded - see excluded_spells)",
+    "Wages of Pain": "3 (excluded - see excluded_spells)",
+    "Deadly Flourish": "4 (excluded - see excluded_spells)"
+  },
+  "open_questions": [
+    "None currently — all detected unit/gear-making spells at <=3 energy have been manually reviewed and ruled on.",
+    "When new sets are added to the archive, re-run the full-archive scan (see methodology) and manually review any new hits before adding them to qualifying_spells."
+  ]
+}
