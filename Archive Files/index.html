@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Riftbound Deck Archive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0e1015;
+    --bg-alt: #14171e;
+    --panel: #1a1e27;
+    --panel-raised: #21262f;
+    --hairline: #2b313c;
+    --hairline-soft: #232833;
+    --text: #e9e6dc;
+    --text-dim: #9198a3;
+    --text-faint: #626a76;
+    --gold: #cda44e;
+    --gold-soft: rgba(205,164,78,0.14);
+    --crimson: #b3543f;
+    --teal: #4fa693;
+    --teal-soft: rgba(79,166,147,0.14);
+    --gold-line: rgba(205,164,78,0.35);
+    --teal-line: rgba(79,166,147,0.45);
+
+    --rune-fury: #cf5b4e;
+    --rune-calm: #4a94b8;
+    --rune-mind: #ad6bc4;
+    --rune-chaos: #7c66b8;
+    --rune-order: #cda44e;
+    --rune-body: #5f9c6a;
+
+    --type-unit: #4a8fd6;
+    --type-gear: #d97a3e;
+    --type-spell: #4fa693;
+  }
+
+  *{ box-sizing: border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background: radial-gradient(ellipse 1200px 800px at 50% -10%, #1a1f29 0%, var(--bg) 55%);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap{ max-width: 1180px; margin: 0 auto; padding: 48px 28px 100px; }
+
+  /* ---------- Header ---------- */
+  header.top{
+    text-align:center;
+    margin-bottom: 56px;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 14px;
+  }
+  h1.title{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: clamp(32px, 5vw, 52px);
+    letter-spacing: 0.01em;
+    margin: 0 0 12px;
+    background: linear-gradient(180deg, #f3ecd8 0%, #cda44e 120%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .subtitle{
+    color: var(--text-dim);
+    font-size: 15px;
+    max-width: 560px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+  .stat-row{
+    display:flex;
+    justify-content:center;
+    gap: 28px;
+    margin-top: 26px;
+    flex-wrap: wrap;
+  }
+  .stat{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    color: var(--text-faint);
+  }
+  .stat b{ color: var(--text); font-weight:600; }
+
+  /* ---------- Legend grid ---------- */
+  #view-grid{ display:block; }
+  .grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 16px;
+  }
+  .crest{
+    position:relative;
+    background: linear-gradient(160deg, var(--panel) 0%, var(--bg-alt) 100%);
+    border: 1px solid var(--hairline);
+    border-radius: 14px;
+    padding: 22px 18px 18px;
+    cursor:pointer;
+    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+    text-align:left;
+    overflow:hidden;
+  }
+  .crest::before{
+    content:"";
+    position:absolute; inset:0;
+    background: radial-gradient(120px 80px at 85% -10%, rgba(205,164,78,0.10), transparent 70%);
+    pointer-events:none;
+  }
+  .crest:hover{
+    transform: translateY(-3px);
+    border-color: var(--gold-line);
+    box-shadow: 0 10px 28px -12px rgba(0,0,0,0.6);
+  }
+  .crest:focus-visible{ outline: 2px solid var(--gold); outline-offset: 2px; }
+
+  .crest .hexrow{ display:flex; align-items:center; gap:12px; margin-bottom: 14px; }
+  .hexbadge{
+    width: 42px; height: 42px;
+    flex: none;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:16px;
+    color: var(--bg);
+    background: linear-gradient(155deg, #e9c979, var(--gold));
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    overflow: hidden;
+  }
+  .hexbadge img{
+    width:100%; height:100%; object-fit: cover; object-position: center 15%;
+    display:block;
+  }
+  .crest .name-block{ flex:1; min-width:0; }
+  .crest .legend-name{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size: 18px;
+    color: var(--text);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .crest .champ-name{
+    font-size: 11.5px;
+    color: var(--text-faint);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    margin-top: 2px;
+  }
+  .crest .meta-line{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11.5px;
+    color: var(--text-dim);
+    display:flex; align-items:center; justify-content:space-between;
+    margin-top: 4px;
+  }
+  .trophy{
+    color: var(--gold);
+    font-size: 12px;
+    display:inline-flex; align-items:center; gap:4px;
+  }
+  .rune-bar{
+    display:flex; height:5px; border-radius:3px; overflow:hidden; margin-top:14px;
+    border: 1px solid rgba(0,0,0,0.3);
+  }
+  .rune-bar span{ display:block; height:100%; }
+
+  /* ---------- Detail view ---------- */
+  #view-detail{ display:none; }
+  .back-btn{
+    display:inline-flex; align-items:center; gap:8px;
+    background:none; border:1px solid var(--hairline);
+    color: var(--text-dim);
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    padding: 9px 14px;
+    border-radius: 8px;
+    cursor:pointer;
+    margin-bottom: 28px;
+    transition: border-color .15s, color .15s;
+  }
+  .back-btn:hover{ border-color: var(--gold-line); color: var(--text); }
+
+  .detail-header{
+    display:flex; align-items:center; gap:18px;
+    margin-bottom: 8px;
+  }
+  .hexbadge.big{
+    width:64px; height:64px; font-size:24px;
+  }
+  .detail-header h2{
+    font-family:'Space Grotesk', sans-serif;
+    font-size: clamp(26px, 4vw, 36px);
+    margin: 0;
+    color: var(--text);
+  }
+  .detail-header .champ{
+    color: var(--text-dim);
+    font-size: 13.5px;
+    margin-top:4px;
+  }
+  .detail-sub{
+    color: var(--text-faint);
+    font-size: 13px;
+    margin: 4px 0 30px;
+    padding-left: 82px;
+  }
+
+  /* version tabs */
+  .version-rail{
+    display:flex; gap:10px; flex-wrap:wrap;
+    margin-bottom: 28px;
+    padding-bottom: 4px;
+  }
+  .vtab{
+    background: var(--panel);
+    border: 1px solid var(--hairline);
+    border-radius: 10px;
+    padding: 10px 14px;
+    cursor:pointer;
+    text-align:left;
+    min-width: 150px;
+    transition: border-color .15s, background .15s;
+  }
+  .vtab:hover{ border-color: var(--gold-line); }
+  .vtab.active{
+    border-color: var(--gold);
+    background: linear-gradient(160deg, var(--gold-soft), transparent);
+  }
+  .vtab .vdate{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--gold);
+    letter-spacing:0.03em;
+  }
+  .vtab .vauthor{
+    font-size: 13px;
+    color: var(--text);
+    margin-top: 3px;
+    font-weight:500;
+  }
+  .vtab .vname{
+    font-size: 11px;
+    color: var(--text-faint);
+    margin-top: 2px;
+  }
+  .vtab .vtrophy{ color: var(--gold); font-size: 10.5px; margin-top:4px; }
+
+  /* meta row */
+  .meta-card-full{
+    background: var(--panel);
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 14px;
+    width: 100%;
+  }
+  .meta-card-full .mc-title{
+    font-family:'Space Grotesk', sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 14px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .meta-card-full .mc-row{
+    display:flex; flex-wrap:wrap; gap: 22px; align-items:center;
+    justify-content:space-between;
+  }
+  .mc-item{ font-size:13px; color:var(--text-dim); }
+  .mc-item b{ color:var(--text); font-weight:600; }
+  .mc-item .lbl{
+    display:block; font-family:'IBM Plex Mono', monospace;
+    font-size:10px; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-faint);
+    margin-bottom:3px;
+  }
+  .src-link{
+    color: var(--teal);
+    text-decoration:none;
+    font-size: 12.5px;
+    border: 1px solid rgba(79,166,147,0.35);
+    padding: 7px 12px;
+    border-radius: 8px;
+    transition: background .15s;
+    white-space:nowrap;
+  }
+  .src-link:hover{ background: var(--teal-soft); }
+
+  .action-row{
+    display:flex; gap:10px;
+    margin-bottom: 28px;
+  }
+  .action-btn{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 12.5px;
+    color: #fff;
+    background: #2196c9;
+    border: 1px solid #2196c9;
+    padding: 10px 16px;
+    border-radius: 8px;
+    cursor:pointer;
+    transition: background .15s, border-color .15s;
+    text-decoration:none;
+    display:inline-flex; align-items:center; gap:6px;
+  }
+  .action-btn:hover{ background: #1c81ad; border-color: #1c81ad; }
+  .action-btn.disabled{
+    color: var(--text-faint);
+    background: var(--panel);
+    border-color: var(--hairline);
+    cursor: default;
+    opacity: 0.7;
+  }
+  .action-btn.disabled:hover{ background: var(--panel); border-color: var(--hairline); }
+  .action-btn.disabled:hover{ border-color: var(--hairline); color: var(--text-faint); }
+
+  /* diff callout */
+  .callout{
+    border: 1px solid var(--teal-line);
+    background: linear-gradient(160deg, var(--teal-soft), transparent 70%);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 28px;
+  }
+  .callout h3{
+    margin:0 0 10px;
+    font-family:'Space Grotesk', sans-serif;
+    font-size: 14.5px;
+    letter-spacing:0.03em;
+    color: var(--teal);
+    display:flex; align-items:center; gap:8px;
+  }
+  .callout ul{ margin:0; padding-left: 20px; }
+  .callout li{
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.75;
+  }
+  .callout li b{ color: var(--teal); font-weight:600; }
+  .callout .empty{ color: var(--text-dim); font-size:13px; font-style:italic; }
+
+  /* section headers */
+  .section-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin: 26px 0 10px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .section-label::after{
+    content:""; flex:1; height:1px; background: var(--hairline);
+  }
+
+  .section-title{
+    font-family:'Space Grotesk', sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text);
+    margin: 30px 0 12px;
+    display:flex; align-items:center; gap:12px;
+  }
+  .section-title::after{
+    content:""; flex:1; height:1px; background: var(--hairline);
+  }
+
+  /* card table */
+  table.decktable{
+    width:100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+  table.decktable th{
+    text-align:left;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color: var(--text-faint);
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--hairline);
+  }
+  table.decktable td{
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--hairline-soft);
+    color: var(--text);
+    vertical-align: middle;
+  }
+  table.decktable tr.row-unique td{
+    background: var(--teal-soft);
+    box-shadow: inset 3px 0 0 var(--teal);
+  }
+  table.decktable tr.row-qtydiff td{
+    background: var(--gold-soft);
+    box-shadow: inset 3px 0 0 var(--gold);
+  }
+  td.qty{ font-family:'IBM Plex Mono', monospace; color: var(--text-dim); width:38px; }
+  td.cost{ font-family:'IBM Plex Mono', monospace; color: var(--text-dim); width:52px; white-space:nowrap;}
+  td.ctype{ color: var(--text-faint); font-size:12px; width:70px; }
+  .chip{
+    display:inline-block;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 9.5px;
+    letter-spacing:0.05em;
+    text-transform:uppercase;
+    padding: 2px 7px;
+    border-radius: 5px;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+  .chip.unique{ background: rgba(79,166,147,0.22); color:#8fd8c7; }
+  .chip.qtydiff{ background: rgba(205,164,78,0.22); color:#e8c988; }
+
+  .bf-rune-row{
+    display:flex; gap: 28px; flex-wrap:wrap;
+    margin-bottom: 6px;
+  }
+  .bf-block, .rune-block{ flex:1; min-width:240px; }
+  .pill-row{ display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+  .pill{
+    font-size: 12.5px;
+    padding: 6px 11px;
+    border-radius: 7px;
+    background: var(--panel-raised);
+    border: 1px solid var(--hairline);
+    color: var(--text-dim);
+  }
+  .pill.unique{ border-color: var(--teal-line); color:#8fd8c7; background: var(--teal-soft); }
+  .rune-pill{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    padding: 6px 11px;
+    border-radius: 7px;
+    border: 1px solid var(--hairline);
+    background: var(--panel-raised);
+    color: var(--text);
+    display:inline-flex; align-items:center; gap:7px;
+  }
+  .rune-pill.diff{ border-color: var(--gold-line); background: var(--gold-soft); color:#e8c988; }
+  .rune-dot{ width:8px; height:8px; border-radius:50%; display:inline-block; }
+
+  details.sideboard-toggle{
+    margin-top: 22px;
+    border: 1px solid var(--hairline);
+    border-radius: 10px;
+    background: var(--panel);
+    padding: 4px 16px;
+  }
+  details.sideboard-toggle summary{
+    cursor:pointer;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11.5px;
+    letter-spacing:0.08em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    padding: 12px 0;
+    list-style: none;
+  }
+  details.sideboard-toggle summary::-webkit-details-marker{ display:none; }
+  details.sideboard-toggle summary::before{
+    content:"▸ "; color: var(--gold);
+  }
+  details.sideboard-toggle[open] summary::before{ content:"▾ "; }
+  details.sideboard-toggle .sb-inner{ padding-bottom: 16px; }
+
+  .note-line{
+    font-size: 12px; color: var(--text-faint); font-style: italic;
+    margin-top: 8px;
+  }
+
+  .single-note{
+    color: var(--text-dim);
+    font-size: 13px;
+    padding: 14px 18px;
+    border: 1px dashed var(--hairline);
+    border-radius: 10px;
+    margin-bottom: 24px;
+  }
+
+  @media (max-width: 640px){
+    .detail-sub{ padding-left: 0; margin-top:10px; }
+    .detail-header{ flex-wrap:wrap; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .crest{ transition:none; }
+  }
+
+  /* ---------- Nav toggle ---------- */
+  .nav-toggle{
+    display:flex; justify-content:center; gap:8px;
+    margin-top: 24px;
+  }
+  .nav-btn{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing:0.06em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    background: var(--panel);
+    border: 1px solid var(--hairline);
+    padding: 9px 18px;
+    border-radius: 999px;
+    cursor:pointer;
+    transition: border-color .15s, color .15s, background .15s;
+  }
+  .nav-btn:hover{ color: var(--text); border-color: var(--gold-line); }
+  .nav-btn.active{
+    color: var(--bg);
+    background: linear-gradient(155deg, #e9c979, var(--gold));
+    border-color: transparent;
+    font-weight:600;
+  }
+
+  /* ---------- Curves view ---------- */
+  #view-curves{ display:none; }
+  .curves-intro{
+    text-align:center;
+    max-width: 620px;
+    margin: 0 auto 40px;
+    color: var(--text-dim);
+    font-size: 14px;
+    line-height:1.7;
+  }
+  .curves-intro b{ color: var(--text); }
+
+  .chart-grid{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+  }
+  @media (max-width: 880px){ .chart-grid{ grid-template-columns: 1fr; } }
+
+  .chart-card{
+    background: var(--panel);
+    border: 1px solid var(--hairline);
+    border-radius: 14px;
+    padding: 22px 22px 18px;
+  }
+  .chart-card h3{
+    font-family:'Space Grotesk', sans-serif;
+    font-size: 17px;
+    margin: 0 0 4px;
+    color: var(--text);
+  }
+  .chart-card .chart-n{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--text-faint);
+    margin-bottom: 14px;
+  }
+  .chart-controls{
+    margin-bottom: 16px;
+  }
+  .chart-controls select{
+    width:100%;
+    background: var(--panel-raised);
+    border: 1px solid var(--hairline);
+    color: var(--text);
+    font-family:'Inter', sans-serif;
+    font-size: 13px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    cursor:pointer;
+  }
+  .chart-controls select:focus-visible{ outline: 2px solid var(--gold); }
+
+  .chart-legend{
+    display:flex; gap:18px; margin-top: 14px; flex-wrap:wrap;
+  }
+  .chart-legend .lg-item{
+    display:flex; align-items:center; gap:7px;
+    font-size: 12px; color: var(--text-dim);
+  }
+  .lg-swatch{ width:18px; height:3px; border-radius:2px; display:inline-block; }
+
+  svg.cdf-svg{ width:100%; height:auto; display:block; }
+  .axis-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 10px;
+    fill: var(--text-faint);
+  }
+  .axis-title{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing:0.08em;
+    text-transform: uppercase;
+    fill: var(--text-dim);
+  }
+  .gridline{ stroke: var(--hairline-soft); stroke-width:1; }
+  .axis-line{ stroke: var(--hairline); stroke-width:1; }
+
+  /* ---------- Turn 1 Analysis ---------- */
+  .t1-deck-header{
+    text-align:center;
+    margin-bottom: 32px;
+  }
+  .t1-deck-header .t1-name{
+    font-family:'Space Grotesk', sans-serif;
+    font-size: 24px;
+    color: var(--text);
+  }
+  .t1-deck-header .t1-legend{
+    font-size: 13px;
+    color: var(--text-faint);
+    margin-top: 2px;
+  }
+  .t1-deck-header .t1-meta{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 10px;
+    display:flex; gap:18px; justify-content:center; flex-wrap:wrap;
+  }
+  .t1-deck-header .t1-meta b{ color: var(--text); font-weight:600; }
+
+  .t1-subtitle{
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-bottom: 12px;
+  }
+  .t1-subtitle b{ color: var(--gold); font-weight:600; }
+
+  table.decktable tr.t1-divider td{
+    text-align:center;
+    padding: 8px;
+    border-bottom: 1px dashed var(--hairline-soft);
+    color: var(--text-faint);
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing:0.05em;
+    text-transform: uppercase;
+  }
+
+  table.decktable.compact{ font-size: 12px; margin-bottom: 8px; }
+  table.decktable.compact th, table.decktable.compact td{ padding: 6px 8px; }
+
+  .type-table-grid{
+    display:grid;
+    grid-template-columns: repeat(3, minmax(0,1fr));
+    gap: 20px;
+    margin: 20px 0 8px;
+  }
+  @media (max-width: 760px){ .type-table-grid{ grid-template-columns: 1fr; } }
+
+  /* ---------- Detail view: 50/50 columns ---------- */
+  .detail-columns{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    align-items: start;
+  }
+  .detail-right{
+    position: sticky;
+    top: 24px;
+  }
+  .detail-right .type-table-grid{
+    grid-template-columns: repeat(3, minmax(0,1fr));
+    gap: 14px;
+  }
+  @media (max-width: 980px){
+    .detail-columns{ grid-template-columns: 1fr; gap: 8px; }
+    .detail-right{ position: static; }
+  }
+
+  /* ---------- Export modal ---------- */
+  .export-modal-overlay{
+    display:none;
+    position: fixed; inset: 0;
+    background: rgba(8,9,12,0.72);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 20px;
+  }
+  .export-modal{
+    position: relative;
+    background: var(--bg-alt);
+    border: 1px solid var(--hairline);
+    border-radius: 14px;
+    width: 100%;
+    max-width: 640px;
+    max-height: 86vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 20px 60px -20px rgba(0,0,0,0.7);
+  }
+  .export-modal-x{
+    position: absolute;
+    top: -38px; right: 0;
+    background: none; border: none;
+    color: var(--text-dim);
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 4px 8px;
+  }
+  .export-modal-x:hover{ color: var(--text); }
+  .export-sticky{
+    flex: none;
+    background: var(--panel);
+    border-bottom: 1px solid var(--hairline);
+    padding: 18px 20px;
+  }
+  .export-title-row{
+    display:flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .export-title{
+    font-family:'Space Grotesk', sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .export-author{
+    font-size: 12.5px;
+    color: var(--text-dim);
+    margin-top: 3px;
+  }
+  .export-copy-btn{
+    flex: none;
+    background: #2196c9;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-family:'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    padding: 10px 16px;
+    cursor: pointer;
+    transition: background .15s;
+    white-space: nowrap;
+  }
+  .export-copy-btn:hover{ background: #1c81ad; }
+  .export-text{
+    flex: 1;
+    overflow-y: auto;
+    margin: 0;
+    padding: 18px 20px 24px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: break-word;
+    user-select: text;
+  }
+  @media (max-width: 640px){
+    .export-modal-x{ top: -34px; right: 4px; color:#fff; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="eyebrow">Riftbound &middot; Deck Archive</div>
+    <h1 class="title">The Version Vault</h1>
+    <p class="subtitle">Every decklist tracked, grouped by legend. Pick a legend to compare how its builds evolved &mdash; differences from the rest of that legend's builds are highlighted inline, alongside a full turn 1 and energy curve breakdown for each build.</p>
+    <div class="stat-row" id="stat-row"></div>
+  </header>
+
+  <div id="view-grid">
+    <div class="grid" id="legend-grid"></div>
+  </div>
+
+  <div id="view-detail">
+    <button class="back-btn" id="back-btn">&larr; All legends</button>
+    <div class="detail-header">
+      <div class="hexbadge big" id="d-hex"></div>
+      <div>
+        <h2 id="d-name"></h2>
+        <div class="champ" id="d-champ"></div>
+      </div>
+    </div>
+    <div class="detail-sub" id="d-sub"></div>
+
+    <div class="version-rail" id="version-rail"></div>
+
+    <div id="version-panel"></div>
+  </div>
+
+</div>
+
+<div class="export-modal-overlay" id="export-modal-overlay">
+  <div class="export-modal">
+    <button class="export-modal-x" type="button" onclick="closeExportModal()" aria-label="Close">&times;</button>
+    <div class="export-sticky">
+      <div class="export-title-row">
+        <div>
+          <div class="export-title" id="export-title"></div>
+          <div class="export-author" id="export-author"></div>
+        </div>
+        <button class="export-copy-btn" type="button" id="export-copy-btn" onclick="copyExportText()">Copy to Clipboard</button>
+      </div>
+    </div>
+    <pre class="export-text" id="export-text-display"></pre>
+  </div>
+</div>
+
+<script id="deck-data" type="application/json">
+[{"index": 1, "deck_name": "Ezreal Stream Deck 8/9", "authors": "Anu & Sam", "date": "2026-08-09", "accolades": null, "source_url": "https://piltoverarchive.com/decks/view/3c470218-f69f-4bcf-add0-528ed12bfe51", "legend": "Ezreal, Prodigal Explorer", "group_key": "Ezreal", "group_display": "Ezreal", "main_deck": [{"qty": 1, "name": "Ezreal, Prodigy (Champion)", "type": "Unit", "energy": 3, "power": 1}, {"qty": 3, "name": "Stupefy", "type": "Spell", "energy": 1, "power": null}, {"qty": 3, "name": "Thousand-Tailed Watcher", "type": "Unit", "energy": 7, "power": 1}, {"qty": 3, "name": "Pack of Wonders", "type": "Gear", "energy": 2, "power": null}, {"qty": 3, "name": "Stacked Deck", "type": "Spell", "energy": 1, "power": null}, {"qty": 3, "name": "Bellows Breath", "type": "Spell", "energy": 1, "power": 1}, {"qty": 3, "name": "Deadly Flourish", "type": "Spell", "energy": 4, "power": null}, {"qty": 3, "name": "Bewitching Spirit", "type": "Unit", "energy": 3, "power": null}, {"qty": 2, "name": "Gust", "type": "Spell", "energy": 1, "power": null}, {"qty": 2, "name": "Treasure Trove", "type": "Gear", "energy": 2, "power": null}, {"qty": 2, "name": "Wages of Pain", "type": "Spell", "energy": 3, "power": null}, {"qty": 2, "name": "Star-Crossed", "type": "Spell", "energy": 3, "power": 1}, {"qty": 2, "name": "The List", "type": "Gear", "energy": 1, "power": null}, {"qty": 1, "name": "Singularity", "type": "Spell", "energy": 6, "power": 2}, {"qty": 1, "name": "Pickpocket", "type": "Unit", "energy": 3, "power": null}, {"qty": 1, "name": "Hard Bargain", "type": "Spell", "energy": 2, "power": null}, {"qty": 1, "name": "Turn to Dust", "type": "Spell", "energy": 2, "power": null}, {"qty": 3, "name": "Fizz, Trickster", "type": "Unit", "energy": 3, "power": 1}, {"qty": 1, "name": "Vex, Apathetic", "type": "Unit", "energy": 4, "power": null}], "battlefields": ["Sigil of the Storm", "Frozen Fortress", "Heisho, Shell of the World"], "runes": {"Chaos Rune": 7, "Mind Rune": 5}, "sideboard": [{"qty": 1, "name": "Singularity", "type": "Spell", "energy": 6, "power": 2}, {"qty": 1, "name": "Acceptable Losses", "type": "Spell", "energy": 1, "power": null}, {"qty": 1, "name": "Whirlwind", "type": "Spell", "energy": 3, "power": 1}, {"qty": 1, "name": "Mindsplitter", "type": "Unit", "energy": 7, "power": 2}, {"qty": 1, "name": "Pickpocket", "type": "Unit", "energy": 3, "power": null}, {"qty": 1, "name": "Turn to Dust", "type": "Spell", "energy": 2, "power": null}, {"qty": 1, "name": "Abandon", "type": "Spell", "energy": 2, "power": null}, {"qty": 1, "name": "Angler Beast", "type": "Unit", "energy": 5, "power": 1}, {"qty": 1, "name": "Kha'Zix, Mutating Horror", "type": "Unit", "energy": 4, "power": 1}, {"qty": 1, "name": "Vex, Apathetic", "type": "Unit", "energy": 4, "power": null}], "main_deck_note": null}, {"index": 2, "deck_name": "Mel Stream Deck 8/9", "authors": "Anu & Sam", "date": "2026-08-09", "accolades": null, "source_url": "https://piltoverarchive.com/decks/view/fab51c42-8d9c-4db0-bbd5-1e9767e06287", "legend": "Mel, Soul's Reflection", "group_key": "Mel", "group_display": "Mel", "main_deck": [{"qty": 1, "name": "Mel, Newly Awakened (Champion)", "type": "Unit", "energy": 4, "power": 1}, {"qty": 3, "name": "Smoke Screen", "type": "Spell", "energy": 2, "power": 1}, {"qty": 3, "name": "Stupefy", "type": "Spell", "energy": 1, "power": null}, {"qty": 3, "name": "Ravenbloom Student", "type": "Unit", "energy": 2, "power": null}, {"qty": 3, "name": "Stacked Deck", "type": "Spell", "energy": 1, "power": null}, {"qty": 3, "name": "Traveling Merchant", "type": "Unit", "energy": 2, "power": null}, {"qty": 3, "name": "Apprentice Mage", "type": "Unit", "energy": 3, "power": null}, {"qty": 3, "name": "Applied Researchers", "type": "Unit", "energy": 4, "power": null}, {"qty": 3, "name": "Shock Blast", "type": "Spell", "energy": 3, "power": 1}, {"qty": 3, "name": "Rebuttal", "type": "Spell", "energy": 1, "power": 1}, {"qty": 2, "name": "Time Warp", "type": "Spell", "energy": 10, "power": 4}, {"qty": 2, "name": "Ride the Wind", "type": "Spell", "energy": 2, "power": 1}, {"qty": 2, "name": "Star-Crossed", "type": "Spell", "energy": 3, "power": 1}, {"qty": 2, "name": "Up from the Deep", "type": "Spell", "energy": 3, "power": null}, {"qty": 3, "name": "Hwei, Brooding Painter", "type": "Unit", "energy": 5, "power": 1}, {"qty": 1, "name": "Fizz, Trickster", "type": "Unit", "energy": 3, "power": 1}], "battlefields": ["Targon's Peak", "Abandoned Hall", "Threshold of the Gray"], "runes": {"Mind Rune": 6, "Chaos Rune": 6}, "sideboard": [{"qty": 2, "name": "Singularity", "type": "Spell", "energy": 6, "power": 2}, {"qty": 2, "name": "Pickpocket", "type": "Unit", "energy": 3, "power": null}, {"qty": 2, "name": "Hard Bargain", "type": "Spell", "energy": 2, "power": null}, {"qty": 2, "name": "Turn to Dust", "type": "Spell", "energy": 2, "power": null}, {"qty": 1, "name": "Star-Crossed", "type": "Spell", "energy": 3, "power": 1}, {"qty": 1, "name": "Kha'Zix, Mutating Horror", "type": "Unit", "energy": 4, "power": 1}], "main_deck_note": null}, {"index": 3, "deck_name": "Akali Deck", "authors": "Collin K & Frodan", "date": "2026-08-09", "accolades": null, "source_url": "https://piltoverarchive.com/decks/view/80f21f52-a8f5-4bf1-8a51-301c62410f8c", "legend": "Akali, Rogue Assassin", "group_key": "Akali", "group_display": "Akali", "main_deck": [{"qty": 1, "name": "Akali, Deadly Weapon (Champion)", "type": "Unit", "energy": 3, "power": null}, {"qty": 3, "name": "Falling Star", "type": "Spell", "energy": 2, "power": 2}, {"qty": 3, "name": "Defy", "type": "Spell", "energy": 1, "power": 1}, {"qty": 3, "name": "Discipline", "type": "Spell", "energy": 2, "power": null}, {"qty": 3, "name": "Zhonya's Hourglass", "type": "Gear", "energy": 2, "power": null}, {"qty": 3, "name": "Stellacorn Herder", "type": "Unit", "energy": 4, "power": null}, {"qty": 3, "name": "Mournful Witness", "type": "Unit", "energy": 2, "power": null}, {"qty": 3, "name": "Astral Heron", "type": "Unit", "energy": 7, "power": null}, {"qty": 3, "name": "Shuriken Flip", "type": "Spell", "energy": 1, "power": 1}, {"qty": 2, "name": "Charm", "type": "Spell", "energy": 1, "power": 1}, {"qty": 2, "name": "Long Sword", "type": "Gear", "energy": 2, "power": 1}, {"qty": 2, "name": "Lonely Poro", "type": "Unit", "energy": 2, "power": null}, {"qty": 2, "name": "Inferna", "type": "Unit", "energy": 2, "power": null}, {"qty": 2, "name": "Vilemaw", "type": "Unit", "energy": 8, "power": 2}, {"qty": 1, "name": "Not So Fast", "type": "Spell", "energy": 2, "power": 1}, {"qty": 1, "name": "Back Off", "type": "Spell", "energy": 3, "power": null}, {"qty": 3, "name": "Kai'Sa, Survivor", "type": "Unit", "energy": 4, "power": null}], "battlefields": ["Zaun Warrens", "Star Spring", "Threshold of the Gray"], "runes": {"Fury Rune": 6, "Calm Rune": 6}, "sideboard": [{"qty": 3, "name": "Ferrous Forerunner", "type": "Unit", "energy": 6, "power": 1}, {"qty": 2, "name": "Brittle Steel", "type": "Spell", "energy": 2, "power": 1}, {"qty": 2, "name": "Decree of Focus", "type": "Spell", "energy": 1, "power": null}, {"qty": 1, "name": "Irelia, Fervent", "type": "Unit", "energy": 5, "power": null}, {"qty": 1, "name": "Akali, Silent", "type": "Unit", "energy": 4, "power": 1}, {"qty": 1, "name": "Crumbling Sands", "type": "Spell", "energy": 1, "power": 1}], "main_deck_note": null}, {"index": 4, "deck_name": "Kennen Test", "authors": "Allen Wu", "date": "2026-08-09", "accolades": null, "source_url": "https://piltoverarchive.com/decks/view/ce760102-a102-419c-b018-da8667627722", "legend": "Kennen, Heart of the Tempest", "group_key": "Kennen", "group_display": "Kennen", "main_deck": [{"qty": 1, "name": "Kennen, Storm of Shuriken (Champion)", "type": "Unit", "energy": 3, "power": 1}, {"qty": 3, "name": "Stacked Deck", "type": "Spell", "energy": 1, "power": null}, {"qty": 3, "name": "Traveling Merchant", "type": "Unit", "energy": 2, "power": null}, {"qty": 3, "name": "Rhasa the Sunderer", "type": "Unit", "energy": 10, "power": 1}, {"qty": 3, "name": "Seal of Discord", "type": "Gear", "energy": 0, "power": 1}, {"qty": 3, "name": "Treasure Hunter", "type": "Unit", "energy": 2, "power": null}, {"qty": 3, "name": "Lightning Rush", "type": "Spell", "energy": 1, "power": null}, {"qty": 2, "name": "Ride the Wind", "type": "Spell", "energy": 2, "power": 1}, {"qty": 2, "name": "Last Rites", "type": "Gear", "energy": 3, "power": null}, {"qty": 2, "name": "Star-Crossed", "type": "Spell", "energy": 3, "power": 1}, {"qty": 2, "name": "Up from the Deep", "type": "Spell", "energy": 3, "power": null}, {"qty": 1, "name": "Hidden Blade", "type": "Spell", "energy": 2, "power": 1}, {"qty": 1, "name": "Salvage", "type": "Spell", "energy": 2, "power": 1}, {"qty": 1, "name": "Hard Bargain", "type": "Spell", "energy": 2, "power": null}, {"qty": 1, "name": "Switcheroo", "type": "Spell", "energy": 2, "power": 2}, {"qty": 1, "name": "Shadow's Call", "type": "Spell", "energy": 2, "power": null}, {"qty": 1, "name": "Tail-Cloaked Matriarch", "type": "Unit", "energy": 4, "power": null}, {"qty": 1, "name": "Dragon Form", "type": "Spell", "energy": 3, "power": null}, {"qty": 3, "name": "Nocturne, Horrifying", "type": "Unit", "energy": 4, "power": 1}, {"qty": 2, "name": "Fizz, Trickster", "type": "Unit", "energy": 3, "power": 1}, {"qty": 1, "name": "Vi, Peacekeeper", "type": "Unit", "energy": 5, "power": 1}], "battlefields": ["Zaun Warrens", "Minefield", "Veiled Temple"], "runes": {"Chaos Rune": 8, "Order Rune": 4}, "sideboard": [{"qty": 1, "name": "Rebuke", "type": "Spell", "energy": 2, "power": 2}, {"qty": 1, "name": "The Harrowing", "type": "Spell", "energy": 6, "power": 2}, {"qty": 1, "name": "Invert Timelines", "type": "Spell", "energy": 3, "power": 1}, {"qty": 1, "name": "Salvage", "type": "Spell", "energy": 2, "power": 1}, {"qty": 1, "name": "Hard Bargain", "type": "Spell", "energy": 2, "power": null}, {"qty": 1, "name": "Last Rites", "type": "Gear", "energy": 3, "power": null}, {"qty": 1, "name": "Abandon", "type": "Spell", "energy": 2, "power": null}, {"qty": 1, "name": "Baron Nashor", "type": "Unit", "energy": 10, "power": 3}, {"qty": 1, "name": "Ravenbloom Prefect", "type": "Unit", "energy": 3, "power": null}, {"qty": 1, "name": "Lacerate", "type": "Spell", "energy": 2, "power": 1}], "main_deck_note": null}, {"index": 5, "deck_name": "Shen Stream Deck", "authors": "Anu & Sam", "date": "2026-08-09", "accolades": null, "source_url": "https://piltoverarchive.com/decks/view/65ac8e7e-675f-4e9c-84a9-08582ee98fa8", "legend": "Shen, Eye of Twilight", "group_key": "Shen", "group_display": "Shen", "main_deck": [{"qty": 1, "name": "Shen, Kinkou (Champion)", "type": "Unit", "energy": 3, "power": 1}, {"qty": 3, "name": "Charm", "type": "Spell", "energy": 1, "power": 1}, {"qty": 3, "name": "Defy", "type": "Spell", "energy": 1, "power": 1}, {"qty": 3, "name": "Stalwart Poro", "type": "Unit", "energy": 2, "power": null}, {"qty": 3, "name": "Discipline", "type": "Spell", "energy": 2, "power": null}, {"qty": 3, "name": "Divining Shells", "type": "Gear", "energy": 2, "power": null}, {"qty": 3, "name": "Affectionate Poro", "type": "Unit", "energy": 3, "power": null}, {"qty": 3, "name": "Disciple of Shen", "type": "Unit", "energy": 2, "power": null}, {"qty": 2, "name": "Zhonya's Hourglass", "type": "Gear", "energy": 2, "power": null}, {"qty": 2, "name": "Brutalizer", "type": "Gear", "energy": 2, "power": null}, {"qty": 2, "name": "Carrion Dredger", "type": "Unit", "energy": 2, "power": null}, {"qty": 1, "name": "Hidden Blade", "type": "Spell", "energy": 2, "power": 1}, {"qty": 1, "name": "Back Off", "type": "Spell", "energy": 3, "power": null}, {"qty": 1, "name": "Shadow Dash", "type": "Spell", "energy": 2, "power": 1}, {"qty": 3, "name": "Fiora, Victorious", "type": "Unit", "energy": 4, "power": null}, {"qty": 3, "name": "Vi, Peacekeeper", "type": "Unit", "energy": 5, "power": 1}, {"qty": 2, "name": "Irelia, Fervent", "type": "Unit", "energy": 5, "power": null}, {"qty": 1, "name": "Karma, Channeler", "type": "Unit", "energy": 6, "power": 1}], "battlefields": ["Grove of the God-Willow", "Ravenbloom Conservatory", "Kinkou Temple"], "runes": {"Calm Rune": 6, "Order Rune": 6}, "sideboard": [{"qty": 3, "name": "Decree of Unity", "type": "Spell", "energy": 2, "power": 1}, {"qty": 2, "name": "Salvage", "type": "Spell", "energy": 2, "power": 1}, {"qty": 2, "name": "Ashe, Focused", "type": "Unit", "energy": 5, "power": 1}, {"qty": 1, "name": "Disarming Rake", "type": "Unit", "energy": 3, "power": 1}, {"qty": 1, "name": "Vilemaw", "type": "Unit", "energy": 8, "power": 2}, {"qty": 1, "name": "Decree of Focus", "type": "Spell", "energy": 1, "power": null}], "main_deck_note": null}, {"index": 6, "deck_name": "Diana Test", "authors": "Koko_Lopez", "date": "2026-08-09", "accolades": null, "source_url": "https://piltoverarchive.com/decks/view/13506dd8-9ab6-4418-b2d2-b0b3b40f6da3", "legend": "Diana, Scorn of the Moon", "group_key": "Diana", "group_display": "Diana", "main_deck": [{"qty": 1, "name": "Diana, Lunari (Champion)", "type": "Unit", "energy": 3, "power": null}, {"qty": 3, "name": "Stupefy", "type": "Spell", "energy": 1, "power": null}, {"qty": 3, "name": "Ravenbloom Student", "type": "Unit", "energy": 2, "power": null}, {"qty": 3, "name": "Stacked Deck", "type": "Spell", "energy": 1, "power": null}, {"qty": 3, "name": "Tideturner", "type": "Unit", "energy": 2, "power": null}, {"qty": 2, "name": "Gust", "type": "Spell", "energy": 1, "power": null}, {"qty": 2, "name": "Ride the Wind", "type": "Spell", "energy": 2, "power": 1}, {"qty": 2, "name": "Flash", "type": "Spell", "energy": 2, "power": null}, {"qty": 2, "name": "Hard Bargain", "type": "Spell", "energy": 2, "power": null}, {"qty": 2, "name": "Moonfall", "type": "Spell", "energy": 3, "power": 1}, {"qty": 2, "name": "Patched Porobot", "type": "Unit", "energy": 2, "power": null}, {"qty": 2, "name": "Wind and Ghosts", "type": "Spell", "energy": 3, "power": 1}, {"qty": 1, "name": "Singularity", "type": "Spell", "energy": 6, "power": 2}, {"qty": 1, "name": "Acceptable Losses", "type": "Spell", "energy": 1, "power": null}, {"qty": 1, "name": "Eclipse", "type": "Spell", "energy": 3, "power": null}, {"qty": 1, "name": "Star-Crossed", "type": "Spell", "energy": 3, "power": 1}, {"qty": 1, "name": "Temporal Breach", "type": "Spell", "energy": 2, "power": 1}, {"qty": 3, "name": "Hwei, Brooding Painter", "type": "Unit", "energy": 5, "power": 1}, {"qty": 2, "name": "Fizz, Trickster", "type": "Unit", "energy": 3, "power": 1}, {"qty": 2, "name": "Kennen, Storm of Shuriken", "type": "Unit", "energy": 3, "power": 1}, {"qty": 1, "name": "Vex, Apathetic", "type": "Unit", "energy": 4, "power": null}], "battlefields": ["Targon's Peak", "Rockfall Path", "Abandoned Hall"], "runes": {"Mind Rune": 6, "Chaos Rune": 6}, "sideboard": [{"qty": 2, "name": "Pickpocket", "type": "Unit", "energy": 3, "power": null}, {"qty": 2, "name": "Turn to Dust", "type": "Spell", "energy": 2, "power": null}, {"qty": 2, "name": "Ravenbloom Prefect", "type": "Unit", "energy": 3, "power": null}, {"qty": 1, "name": "Star-Crossed", "type": "Spell", "energy": 3, "power": 1}, {"qty": 1, "name": "Baron Nashor", "type": "Unit", "energy": 10, "power": 3}, {"qty": 1, "name": "Vex, Apathetic", "type": "Unit", "energy": 4, "power": null}, {"qty": 1, "name": "Moonfall", "type": "Spell", "energy": 3, "power": 1}], "main_deck_note": null}, {"index": 7, "deck_name": "Kai'Sa Deck", "authors": "Prohell", "date": "2026-08-09", "accolades": null, "source_url": "https://riftdecks.com/riftbound-metagame/deck-kai-sa-daughter-of-the-void-222734", "legend": "Kai'sa, Daughter of the Void", "group_key": "Kai'sa", "group_display": "Kai'Sa", "main_deck": [{"qty": 1, "name": "Kai'Sa, Survivor (Champion)", "type": "Unit", "energy": 4, "power": null}, {"qty": 1, "name": "Bellows Breath", "type": "Spell", "energy": 1, "power": 1}, {"qty": 1, "name": "Brittle Steel", "type": "Spell", "energy": 2, "power": 1}, {"qty": 1, "name": "Eclipse", "type": "Spell", "energy": 3, "power": null}, {"qty": 3, "name": "Falling Star", "type": "Spell", "energy": 2, "power": 2}, {"qty": 3, "name": "Ferrous Forerunner", "type": "Unit", "energy": 6, "power": 1}, {"qty": 3, "name": "Hextech Ray", "type": "Spell", "energy": 1, "power": 1}, {"qty": 3, "name": "Lecturing Yordle", "type": "Unit", "energy": 3, "power": null}, {"qty": 2, "name": "Noxus Hopeful", "type": "Unit", "energy": 4, "power": null}, {"qty": 3, "name": "Plundering Poro", "type": "Unit", "energy": 2, "power": null}, {"qty": 2, "name": "Pouty Poro", "type": "Unit", "energy": 2, "power": null}, {"qty": 1, "name": "Progress Day", "type": "Spell", "energy": 6, "power": 1}, {"qty": 2, "name": "Singularity", "type": "Spell", "energy": 6, "power": 2}, {"qty": 3, "name": "Stupefy", "type": "Spell", "energy": 1, "power": null}, {"qty": 2, "name": "Temporal Breach", "type": "Spell", "energy": 2, "power": 1}, {"qty": 3, "name": "Thousand-Tailed Watcher", "type": "Unit", "energy": 7, "power": 1}, {"qty": 2, "name": "Time Warp", "type": "Spell", "energy": 10, "power": 4}, {"qty": 1, "name": "Unchecked Power", "type": "Spell", "energy": 7, "power": 2}, {"qty": 3, "name": "Watchful Sentry", "type": "Unit", "energy": 2, "power": null}], "battlefields": ["Rockfall Path", "The Candlelit Sanctum", "Void Gate"], "runes": {"Fury Rune": 7, "Mind Rune": 5}, "sideboard": [{"qty": 1, "name": "Bellows Breath", "type": "Spell", "energy": 1, "power": 1}, {"qty": 1, "name": "Brittle Steel", "type": "Spell", "energy": 2, "power": 1}, {"qty": 2, "name": "Brynhir Thundersong", "type": "Unit", "energy": 6, "power": null}, {"qty": 2, "name": "Mel, Newly Awakened", "type": "Unit", "energy": 4, "power": 1}, {"qty": 1, "name": "Progress Day", "type": "Spell", "energy": 6, "power": 1}, {"qty": 2, "name": "Thermo Beam", "type": "Spell", "energy": 5, "power": 2}, {"qty": 1, "name": "Unchecked Power", "type": "Spell", "energy": 7, "power": 2}], "main_deck_note": null}, {"index": 8, "deck_name": "Mel Stream Deck (solo)", "authors": "Anu", "date": "2026-08-09", "accolades": null, "source_url": "https://piltoverarchive.com/decks/view/652bf43a-1abf-4848-a368-eb6d6e918a61", "legend": "Mel, Soul's Reflection", "group_key": "Mel", "group_display": "Mel", "main_deck": [{"qty": 1, "name": "Mel, Newly Awakened (Champion)", "type": "Unit", "energy": 4, "power": 1}, {"qty": 3, "name": "Stupefy", "type": "Spell", "energy": 1, "power": null}, {"qty": 3, "name": "Ravenbloom Student", "type": "Unit", "energy": 2, "power": null}, {"qty": 3, "name": "Stacked Deck", "type": "Spell", "energy": 1, "power": null}, {"qty": 3, "name": "Traveling Merchant", "type": "Unit", "energy": 2, "power": null}, {"qty": 3, "name": "Dredge Up", "type": "Spell", "energy": 2, "power": null}, {"qty": 3, "name": "Applied Researchers", "type": "Unit", "energy": 4, "power": null}, {"qty": 3, "name": "Shock Blast", "type": "Spell", "energy": 3, "power": 1}, {"qty": 3, "name": "Up from the Deep", "type": "Spell", "energy": 3, "power": null}, {"qty": 3, "name": "Rebuttal", "type": "Spell", "energy": 1, "power": 1}, {"qty": 2, "name": "Smoke Screen", "type": "Spell", "energy": 2, "power": 1}, {"qty": 2, "name": "Ride the Wind", "type": "Spell", "energy": 2, "power": 1}, {"qty": 2, "name": "Star-Crossed", "type": "Spell", "energy": 3, "power": 1}, {"qty": 1, "name": "Acceptable Losses", "type": "Spell", "energy": 1, "power": null}, {"qty": 1, "name": "Flash", "type": "Spell", "energy": 2, "power": null}, {"qty": 3, "name": "Hwei, Brooding Painter", "type": "Unit", "energy": 5, "power": 1}, {"qty": 1, "name": "Fizz, Trickster", "type": "Unit", "energy": 3, "power": 1}], "battlefields": ["Targon's Peak", "Abandoned Hall", "Threshold of the Gray"], "runes": {"Mind Rune": 7, "Chaos Rune": 5}, "sideboard": [{"qty": 2, "name": "Singularity", "type": "Spell", "energy": 6, "power": 2}, {"qty": 2, "name": "Pickpocket", "type": "Unit", "energy": 3, "power": null}, {"qty": 2, "name": "Hard Bargain", "type": "Spell", "energy": 2, "power": null}, {"qty": 2, "name": "Turn to Dust", "type": "Spell", "energy": 2, "power": null}, {"qty": 1, "name": "Star-Crossed", "type": "Spell", "energy": 3, "power": 1}, {"qty": 1, "name": "Kha'Zix, Mutating Horror", "type": "Unit", "energy": 4, "power": 1}], "main_deck_note": null}, {"index": 9, "deck_name": "Irelia Stream Deck", "authors": "Anu & Sam", "date": "2026-08-09", "accolades": null, "source_url": null, "legend": "Irelia, Blade Dancer", "group_key": "Irelia", "group_display": "Irelia", "main_deck": [{"qty": 1, "name": "Irelia, Fervent (Champion)", "type": "Unit", "energy": 5, "power": null}, {"qty": 2, "name": "Boots of Swiftness", "type": "Gear", "energy": 3, "power": null}, {"qty": 2, "name": "Charm", "type": "Spell", "energy": 1, "power": 1}, {"qty": 3, "name": "Defiant Dance", "type": "Spell", "energy": 1, "power": 1}, {"qty": 3, "name": "Defy", "type": "Spell", "energy": 1, "power": 1}, {"qty": 3, "name": "Discipline", "type": "Spell", "energy": 2, "power": null}, {"qty": 2, "name": "En Garde", "type": "Spell", "energy": 1, "power": null}, {"qty": 3, "name": "Find Your Center", "type": "Spell", "energy": 3, "power": null}, {"qty": 1, "name": "Fizz, Trickster", "type": "Unit", "energy": 3, "power": 1}, {"qty": 1, "name": "Flash", "type": "Spell", "energy": 2, "power": null}, {"qty": 1, "name": "Guardian Angel", "type": "Gear", "energy": 2, "power": null}, {"qty": 1, "name": "Ocean Drake", "type": "Unit", "energy": 8, "power": 2}, {"qty": 2, "name": "Ride the Wind", "type": "Spell", "energy": 2, "power": 1}, {"qty": 3, "name": "Scuttle Crab", "type": "Unit", "energy": 2, "power": null}, {"qty": 2, "name": "Stacked Deck", "type": "Spell", "energy": 1, "power": null}, {"qty": 2, "name": "Star-Crossed", "type": "Spell", "energy": 3, "power": 1}, {"qty": 3, "name": "Stellacorn Herder", "type": "Unit", "energy": 4, "power": null}, {"qty": 3, "name": "Tideturner", "type": "Unit", "energy": 2, "power": null}, {"qty": 2, "name": "Zhonya's Hourglass", "type": "Gear", "energy": 2, "power": null}], "battlefields": ["Abandoned Hall", "Sunken Temple", "Targon's Peak"], "runes": {"Calm Rune": 6, "Chaos Rune": 6}, "sideboard": [{"qty": 2, "name": "Adaptatron", "type": "Unit", "energy": 4, "power": null}, {"qty": 2, "name": "Akali, Silent", "type": "Unit", "energy": 4, "power": 1}, {"qty": 2, "name": "Crumbling Sands", "type": "Spell", "energy": 1, "power": 1}, {"qty": 1, "name": "Decree of Focus", "type": "Spell", "energy": 1, "power": null}, {"qty": 1, "name": "Hard Bargain", "type": "Spell", "energy": 2, "power": null}, {"qty": 1, "name": "Star-Crossed", "type": "Spell", "energy": 3, "power": 1}, {"qty": 1, "name": "Twilight Shroud", "type": "Spell", "energy": 1, "power": null}], "main_deck_note": null}, {"index": 10, "deck_name": "Draven Deck", "authors": "Sam D Sherman", "date": "2026-08-09", "accolades": null, "source_url": "https://piltoverarchive.com/decks/view/685a33ba-e982-44ad-afbd-7e8a517b9725", "legend": "Draven, Glorious Executioner", "group_key": "Draven", "group_display": "Draven", "main_deck": [{"qty": 1, "name": "Draven, Showboat (Champion)", "type": "Unit", "energy": 5, "power": 1}, {"qty": 3, "name": "Noxus Hopeful", "type": "Unit", "energy": 4, "power": null}, {"qty": 3, "name": "Stacked Deck", "type": "Spell", "energy": 1, "power": null}, {"qty": 3, "name": "Tideturner", "type": "Unit", "energy": 2, "power": null}, {"qty": 3, "name": "Edge of Night", "type": "Gear", "energy": 3, "power": null}, {"qty": 3, "name": "Switcheroo", "type": "Spell", "energy": 2, "power": 2}, {"qty": 3, "name": "Spinning Axe", "type": "Gear", "energy": 2, "power": 1}, {"qty": 3, "name": "Up from the Deep", "type": "Spell", "energy": 3, "power": null}, {"qty": 2, "name": "Rebuke", "type": "Spell", "energy": 2, "power": 2}, {"qty": 2, "name": "Ferrous Forerunner", "type": "Unit", "energy": 6, "power": 1}, {"qty": 2, "name": "Overzealous Fan", "type": "Unit", "energy": 2, "power": null}, {"qty": 2, "name": "Treasure Hunter", "type": "Unit", "energy": 2, "power": null}, {"qty": 2, "name": "Gust Monk", "type": "Unit", "energy": 2, "power": null}, {"qty": 1, "name": "Cleave", "type": "Spell", "energy": 1, "power": null}, {"qty": 3, "name": "Kai'Sa, Survivor", "type": "Unit", "energy": 4, "power": null}, {"qty": 1, "name": "Darius, Trifarian", "type": "Unit", "energy": 5, "power": 1}, {"qty": 1, "name": "Rek'Sai, Breacher", "type": "Unit", "energy": 3, "power": null}, {"qty": 1, "name": "Evelynn, Entrancing", "type": "Unit", "energy": 2, "power": null}, {"qty": 1, "name": "Kha'Zix, Mutating Horror", "type": "Unit", "energy": 4, "power": 1}], "battlefields": ["Targon's Peak", "Forbidding Waste", "Star Spring"], "runes": {"Chaos Rune": 8, "Fury Rune": 4}, "sideboard": [{"qty": 2, "name": "Brittle Steel", "type": "Spell", "energy": 2, "power": 1}, {"qty": 2, "name": "Ravenbloom Prefect", "type": "Unit", "energy": 3, "power": null}, {"qty": 1, "name": "Brynhir Thundersong", "type": "Unit", "energy": 6, "power": null}, {"qty": 1, "name": "Rebuke", "type": "Spell", "energy": 2, "power": 2}, {"qty": 1, "name": "Ferrous Forerunner", "type": "Unit", "energy": 6, "power": 1}, {"qty": 1, "name": "Beast Below", "type": "Unit", "energy": 7, "power": 2}, {"qty": 1, "name": "Abandon", "type": "Spell", "energy": 2, "power": null}, {"qty": 1, "name": "Kha'Zix, Mutating Horror", "type": "Unit", "energy": 4, "power": 1}], "main_deck_note": null}, {"index": 11, "deck_name": "Kennen List", "authors": "Anu & Sam", "date": "2026-07-20", "accolades": null, "source_url": null, "legend": "Kennen, Heart of the Tempest", "group_key": "Kennen", "group_display": "Kennen", "main_deck": [{"qty": 1, "name": "Kennen, Storm of Shuriken (Champion)", "type": "Unit", "energy": 3, "power": 1}, {"qty": 3, "name": "Spectral Matron", "type": "Unit", "energy": 4, "power": 2}, {"qty": 3, "name": "Fizz, Trickster", "type": "Unit", "energy": 3, "power": 1}, {"qty": 3, "name": "Bewitching Spirit", "type": "Unit", "energy": 3, "power": null}, {"qty": 2, "name": "Vanguard Captain", "type": "Unit", "energy": 3, "power": 1}, {"qty": 3, "name": "Stacked Deck", "type": "Spell", "energy": 1, "power": null}, {"qty": 3, "name": "Lightning Rush", "type": "Spell", "energy": 1, "power": null}, {"qty": 3, "name": "Cull the Weak", "type": "Spell", "energy": 2, "power": 1}, {"qty": 1, "name": "Salvage", "type": "Spell", "energy": 2, "power": 1}, {"qty": 2, "name": "Lacerate", "type": "Spell", "energy": 2, "power": 1}, {"qty": 3, "name": "The Ruination", "type": "Spell", "energy": 9, "power": 3}, {"qty": 2, "name": "Star-Crossed", "type": "Spell", "energy": 3, "power": 1}, {"qty": 1, "name": "Wind and Ghosts", "type": "Spell", "energy": 3, "power": 1}, {"qty": 3, "name": "Seal of Unity", "type": "Gear", "energy": 0, "power": 1}, {"qty": 3, "name": "Pack of Wonders", "type": "Gear", "energy": 2, "power": null}, {"qty": 3, "name": "Treasure Trove", "type": "Gear", "energy": 2, "power": null}, {"qty": 1, "name": "Last Rites", "type": "Gear", "energy": 3, "power": null}], "battlefields": ["Veiled Temple", "Zaun Warrens", "Sigil of the Storm"], "runes": {"Chaos Rune": 5, "Order Rune": 7}, "sideboard": [{"qty": 2, "name": "Ashe, Focused", "type": "Unit", "energy": 5, "power": 1}, {"qty": 2, "name": "Salvage", "type": "Spell", "energy": 2, "power": 1}, {"qty": 2, "name": "Forge of the Future", "type": "Gear", "energy": 2, "power": null}, {"qty": 1, "name": "Decree of Unity", "type": "Spell", "energy": 2, "power": 1}, {"qty": 1, "name": "Star-Crossed", "type": "Spell", "energy": 3, "power": 1}, {"qty": 2, "name": "Vex, Apathetic", "type": "Unit", "energy": 4, "power": null}], "main_deck_note": null}, {"index": 12, "deck_name": "Kennen List", "authors": "Prismat", "date": "2026-07-25", "accolades": "Top 32, CN vs World", "source_url": "https://piltoverarchive.com/decks/view/f9a1ee64-2c81-410f-be06-1354bfe6c11c", "legend": "Kennen, Heart of the Tempest", "group_key": "Kennen", "group_display": "Kennen", "main_deck": [{"qty": 1, "name": "Kennen, Storm of Shuriken (Champion)", "type": "Unit", "energy": 3, "power": 1}, {"qty": 3, "name": "Stacked Deck", "type": "Spell", "energy": 1, "power": null}, {"qty": 3, "name": "Traveling Merchant", "type": "Unit", "energy": 2, "power": null}, {"qty": 3, "name": "Rhasa the Sunderer", "type": "Unit", "energy": 10, "power": 1}, {"qty": 3, "name": "Seal of Discord", "type": "Gear", "energy": 0, "power": 1}, {"qty": 3, "name": "Up from the Deep", "type": "Spell", "energy": 3, "power": null}, {"qty": 3, "name": "Lightning Rush", "type": "Spell", "energy": 1, "power": null}, {"qty": 2, "name": "Ride the Wind", "type": "Spell", "energy": 2, "power": 1}, {"qty": 2, "name": "Last Rites", "type": "Gear", "energy": 3, "power": null}, {"qty": 2, "name": "Star-Crossed", "type": "Spell", "energy": 3, "power": 1}, {"qty": 2, "name": "Tail-Cloaked Matriarch", "type": "Unit", "energy": 4, "power": null}, {"qty": 1, "name": "Hidden Blade", "type": "Spell", "energy": 2, "power": 1}, {"qty": 1, "name": "Flash", "type": "Spell", "energy": 2, "power": null}, {"qty": 1, "name": "Hard Bargain", "type": "Spell", "energy": 2, "power": null}, {"qty": 1, "name": "Switcheroo", "type": "Spell", "energy": 2, "power": 2}, {"qty": 1, "name": "Dragon Form", "type": "Spell", "energy": 3, "power": null}, {"qty": 1, "name": "Escaped Grayback", "type": "Unit", "energy": 3, "power": null}, {"qty": 2, "name": "Nocturne, Horrifying", "type": "Unit", "energy": 4, "power": 1}, {"qty": 2, "name": "Fizz, Trickster", "type": "Unit", "energy": 3, "power": 1}, {"qty": 1, "name": "Pyke, Returned", "type": "Unit", "energy": 3, "power": null}, {"qty": 1, "name": "Vi, Peacekeeper", "type": "Unit", "energy": 5, "power": 1}, {"qty": 1, "name": "Zed, Without a Sound", "type": "Unit", "energy": 5, "power": null}], "battlefields": ["Zaun Warrens", "Minefield", "Veiled Temple"], "runes": {"Chaos Rune": 8, "Order Rune": 4}, "sideboard": [{"qty": 1, "name": "Gust", "type": "Spell", "energy": 1, "power": null}, {"qty": 1, "name": "Rebuke", "type": "Spell", "energy": 2, "power": 2}, {"qty": 1, "name": "Cull the Weak", "type": "Spell", "energy": 2, "power": 1}, {"qty": 1, "name": "Salvage", "type": "Spell", "energy": 2, "power": 1}, {"qty": 1, "name": "Downwell", "type": "Spell", "energy": 8, "power": 2}, {"qty": 1, "name": "Star-Crossed", "type": "Spell", "energy": 3, "power": 1}, {"qty": 1, "name": "Abandon", "type": "Spell", "energy": 2, "power": null}, {"qty": 1, "name": "Angler Beast", "type": "Unit", "energy": 5, "power": 1}, {"qty": 1, "name": "Kha'Zix, Mutating Horror", "type": "Unit", "energy": 4, "power": 1}, {"qty": 1, "name": "Ravenbloom Prefect", "type": "Unit", "energy": 3, "power": null}], "main_deck_note": null}, {"index": 13, "deck_name": "Annie List", "authors": "羽芒3+x", "date": "2026-07-25", "accolades": "Top 32, CN vs World", "source_url": "https://piltoverarchive.com/decks/view/e04b2d8a-8fed-4d27-9e7c-ccff40dc78eb", "legend": "Annie, Dark Child", "group_key": "Annie", "group_display": "Annie", "main_deck": [{"qty": 1, "name": "Annie, Stubborn (Champion)", "type": "Unit", "energy": 4, "power": 1}, {"qty": 3, "name": "Noxus Hopeful", "type": "Unit", "energy": 4, "power": null}, {"qty": 3, "name": "Stacked Deck", "type": "Spell", "energy": 1, "power": null}, {"qty": 3, "name": "Tideturner", "type": "Unit", "energy": 2, "power": null}, {"qty": 3, "name": "Gust Monk", "type": "Unit", "energy": 2, "power": null}, {"qty": 2, "name": "Brynhir Thundersong", "type": "Unit", "energy": 6, "power": null}, {"qty": 2, "name": "Flash", "type": "Spell", "energy": 2, "power": null}, {"qty": 2, "name": "Ferrous Forerunner", "type": "Unit", "energy": 6, "power": 1}, {"qty": 2, "name": "Switcheroo", "type": "Spell", "energy": 2, "power": 2}, {"qty": 2, "name": "Up from the Deep", "type": "Spell", "energy": 3, "power": null}, {"qty": 2, "name": "Wind and Ghosts", "type": "Spell", "energy": 3, "power": 1}, {"qty": 1, "name": "Cleave", "type": "Spell", "energy": 1, "power": null}, {"qty": 1, "name": "Long Sword", "type": "Gear", "energy": 2, "power": 1}, {"qty": 1, "name": "Boots of Swiftness", "type": "Gear", "energy": 3, "power": null}, {"qty": 1, "name": "Hard Bargain", "type": "Spell", "energy": 2, "power": null}, {"qty": 1, "name": "Edge of Night", "type": "Gear", "energy": 3, "power": null}, {"qty": 1, "name": "Blighted Battleaxe", "type": "Gear", "energy": 4, "power": null}, {"qty": 1, "name": "Star-Crossed", "type": "Spell", "energy": 3, "power": 1}, {"qty": 1, "name": "Abandon", "type": "Spell", "energy": 2, "power": null}, {"qty": 1, "name": "Perfect Execution", "type": "Spell", "energy": 3, "power": 1}, {"qty": 3, "name": "Kai'Sa, Survivor", "type": "Unit", "energy": 4, "power": null}, {"qty": 2, "name": "Darius, Trifarian", "type": "Unit", "energy": 5, "power": 1}, {"qty": 1, "name": "Vex, Apathetic", "type": "Unit", "energy": 4, "power": null}], "battlefields": ["Zaun Warrens", "Forge of the Fluft", "Seat of Power"], "runes": {"Fury Rune": 6, "Chaos Rune": 6}, "sideboard": [{"qty": 2, "name": "Against the Odds", "type": "Spell", "energy": 2, "power": null}, {"qty": 2, "name": "Decree of Rage", "type": "Spell", "energy": 1, "power": 1}, {"qty": 2, "name": "Ravenbloom Prefect", "type": "Unit", "energy": 3, "power": null}, {"qty": 1, "name": "Thermo Beam", "type": "Spell", "energy": 5, "power": 2}, {"qty": 1, "name": "Flash", "type": "Spell", "energy": 2, "power": null}, {"qty": 1, "name": "Ferrous Forerunner", "type": "Unit", "energy": 6, "power": 1}, {"qty": 1, "name": "Brittle Steel", "type": "Spell", "energy": 2, "power": 1}], "main_deck_note": null}, {"index": 14, "deck_name": "Nasus Deck", "authors": "CCB.老万", "date": "2026-07-25", "accolades": "Top 32, CN vs World", "source_url": "https://piltoverarchive.com/decks/view/4e65d52c-301a-494e-8808-29b63c6a8b11", "legend": "Nasus, Curator of the Sands", "group_key": "Nasus", "group_display": "Nasus", "main_deck": [{"qty": 1, "name": "Nasus, Ascended (Champion)", "type": "Unit", "energy": 8, "power": 1}, {"qty": 3, "name": "Defy", "type": "Spell", "energy": 1, "power": 1}, {"qty": 3, "name": "Find Your Center", "type": "Spell", "energy": 3, "power": null}, {"qty": 3, "name": "Discipline", "type": "Spell", "energy": 2, "power": null}, {"qty": 3, "name": "Stupefy", "type": "Spell", "energy": 1, "power": null}, {"qty": 3, "name": "Scuttle Crab", "type": "Unit", "energy": 2, "power": null}, {"qty": 3, "name": "Steel Paws", "type": "Unit", "energy": 1, "power": null}, {"qty": 2, "name": "Clockwork Keeper", "type": "Unit", "energy": 2, "power": null}, {"qty": 2, "name": "Tasty Faefolk", "type": "Unit", "energy": 7, "power": null}, {"qty": 2, "name": "Zhonya's Hourglass", "type": "Gear", "energy": 2, "power": null}, {"qty": 2, "name": "Retreat", "type": "Spell", "energy": 1, "power": null}, {"qty": 2, "name": "Thousand-Tailed Watcher", "type": "Unit", "energy": 7, "power": 1}, {"qty": 2, "name": "Emperor's Divide", "type": "Spell", "energy": 2, "power": null}, {"qty": 2, "name": "Premonition", "type": "Spell", "energy": 2, "power": 3}, {"qty": 2, "name": "Astral Heron", "type": "Unit", "energy": 7, "power": null}, {"qty": 1, "name": "Charm", "type": "Spell", "energy": 1, "power": 1}, {"qty": 1, "name": "Disarming Rake", "type": "Unit", "energy": 3, "power": 1}, {"qty": 1, "name": "Bellows Breath", "type": "Spell", "energy": 1, "power": 1}, {"qty": 1, "name": "Crumbling Sands", "type": "Spell", "energy": 1, "power": 1}, {"qty": 1, "name": "Siphoning Strike", "type": "Spell", "energy": 4, "power": null}], "battlefields": ["Sunken Temple", "The Papertree", "Altar of Blood"], "runes": {"Calm Rune": 6, "Mind Rune": 6}, "sideboard": [{"qty": 2, "name": "Disarming Rake", "type": "Unit", "energy": 3, "power": 1}, {"qty": 2, "name": "Helm of Suppression", "type": "Gear", "energy": 4, "power": 1}, {"qty": 1, "name": "Charm", "type": "Spell", "energy": 1, "power": 1}, {"qty": 1, "name": "Zhonya's Hourglass", "type": "Gear", "energy": 2, "power": null}, {"qty": 1, "name": "Not So Fast", "type": "Spell", "energy": 2, "power": 1}, {"qty": 1, "name": "Bellows Breath", "type": "Spell", "energy": 1, "power": 1}, {"qty": 1, "name": "Decree of Insight", "type": "Spell", "energy": 1, "power": null}, {"qty": 1, "name": "Siphoning Strike", "type": "Spell", "energy": 4, "power": null}], "main_deck_note": null}, {"index": 15, "deck_name": "Diana Deck", "authors": "JHM.aipotu", "date": "2026-07-25", "accolades": "Top 32, CN vs World", "source_url": "https://piltoverarchive.com/decks/view/409ee7f1-5037-4f98-a37a-425c3aab754d", "legend": "Diana, Scorn of the Moon", "group_key": "Diana", "group_display": "Diana", "main_deck": [{"qty": 1, "name": "Diana, Lunari (Champion)", "type": "Unit", "energy": 3, "power": null}, {"qty": 3, "name": "Stupefy", "type": "Spell", "energy": 1, "power": null}, {"qty": 3, "name": "Ravenbloom Student", "type": "Unit", "energy": 2, "power": null}, {"qty": 3, "name": "Ride the Wind", "type": "Spell", "energy": 2, "power": 1}, {"qty": 3, "name": "Stacked Deck", "type": "Spell", "energy": 1, "power": null}, {"qty": 3, "name": "Tideturner", "type": "Unit", "energy": 2, "power": null}, {"qty": 3, "name": "Moonfall", "type": "Spell", "energy": 3, "power": 1}, {"qty": 3, "name": "Patched Porobot", "type": "Unit", "energy": 2, "power": null}, {"qty": 3, "name": "Temporal Breach", "type": "Spell", "energy": 2, "power": 1}, {"qty": 2, "name": "Gust", "type": "Spell", "energy": 1, "power": null}, {"qty": 2, "name": "Morbid Return", "type": "Spell", "energy": 2, "power": null}, {"qty": 2, "name": "Star-Crossed", "type": "Spell", "energy": 3, "power": 1}, {"qty": 1, "name": "Eclipse", "type": "Spell", "energy": 3, "power": null}, {"qty": 3, "name": "Hwei, Brooding Painter", "type": "Unit", "energy": 5, "power": 1}, {"qty": 3, "name": "Swain, Visionary", "type": "Unit", "energy": 6, "power": 1}, {"qty": 2, "name": "Fizz, Trickster", "type": "Unit", "energy": 3, "power": 1}], "battlefields": ["Rockfall Path", "Veiled Temple", "Abandoned Hall"], "runes": {"Chaos Rune": 7, "Mind Rune": 5}, "sideboard": [{"qty": 2, "name": "Switcheroo", "type": "Spell", "energy": 2, "power": 2}, {"qty": 2, "name": "Abandon", "type": "Spell", "energy": 2, "power": null}, {"qty": 2, "name": "Kha'Zix, Mutating Horror", "type": "Unit", "energy": 4, "power": 1}, {"qty": 2, "name": "Ravenbloom Prefect", "type": "Unit", "energy": 3, "power": null}, {"qty": 1, "name": "Vex, Cheerless", "type": "Unit", "energy": 5, "power": 1}, {"qty": 1, "name": "Decree of Insight", "type": "Spell", "energy": 1, "power": null}], "main_deck_note": null}, {"index": 16, "deck_name": "Irelia Deck", "authors": "Ty Weiser-Podlech", "date": "2026-07-25", "accolades": "Top 32, CN vs World", "source_url": "https://piltoverarchive.com/decks/view/53da8b1e-1c97-4098-8cd9-7ff3a556cff4", "legend": "Irelia, Blade Dancer", "group_key": "Irelia", "group_display": "Irelia", "main_deck": [{"qty": 1, "name": "Irelia, Fervent (Champion)", "type": "Unit", "energy": 5, "power": null}, {"qty": 3, "name": "Defy", "type": "Spell", "energy": 1, "power": 1}, {"qty": 3, "name": "Find Your Center", "type": "Spell", "energy": 3, "power": null}, {"qty": 3, "name": "Discipline", "type": "Spell", "energy": 2, "power": null}, {"qty": 3, "name": "Tideturner", "type": "Unit", "energy": 2, "power": null}, {"qty": 3, "name": "Stellacorn Herder", "type": "Unit", "energy": 4, "power": null}, {"qty": 3, "name": "Defiant Dance", "type": "Spell", "energy": 1, "power": 1}, {"qty": 3, "name": "Scuttle Crab", "type": "Unit", "energy": 2, "power": null}, {"qty": 2, "name": "Charm", "type": "Spell", "energy": 1, "power": 1}, {"qty": 2, "name": "En Garde", "type": "Spell", "energy": 1, "power": null}, {"qty": 2, "name": "Ride the Wind", "type": "Spell", "energy": 2, "power": 1}, {"qty": 2, "name": "Stacked Deck", "type": "Spell", "energy": 1, "power": null}, {"qty": 2, "name": "Guardian Angel", "type": "Gear", "energy": 2, "power": null}, {"qty": 2, "name": "Boots of Swiftness", "type": "Gear", "energy": 3, "power": null}, {"qty": 2, "name": "Star-Crossed", "type": "Spell", "energy": 3, "power": 1}, {"qty": 1, "name": "Zhonya's Hourglass", "type": "Gear", "energy": 2, "power": null}, {"qty": 1, "name": "Flash", "type": "Spell", "energy": 2, "power": null}, {"qty": 1, "name": "Fizz, Trickster", "type": "Unit", "energy": 3, "power": 1}, {"qty": 1, "name": "Akali, Silent", "type": "Unit", "energy": 4, "power": 1}], "battlefields": ["Targon's Peak", "Sunken Temple", "Abandoned Hall"], "runes": {"Calm Rune": 6, "Chaos Rune": 6}, "sideboard": [{"qty": 2, "name": "Adaptatron", "type": "Unit", "energy": 4, "power": null}, {"qty": 1, "name": "Gust", "type": "Spell", "energy": 1, "power": null}, {"qty": 1, "name": "Hard Bargain", "type": "Spell", "energy": 2, "power": null}, {"qty": 1, "name": "Star-Crossed", "type": "Spell", "energy": 3, "power": 1}, {"qty": 1, "name": "Vex, Apathetic", "type": "Unit", "energy": 4, "power": null}, {"qty": 1, "name": "Twilight Shroud", "type": "Spell", "energy": 1, "power": null}, {"qty": 1, "name": "Akali, Silent", "type": "Unit", "energy": 4, "power": 1}, {"qty": 1, "name": "Crumbling Sands", "type": "Spell", "energy": 1, "power": 1}, {"qty": 1, "name": "Decree of Focus", "type": "Spell", "energy": 1, "power": null}], "main_deck_note": null}, {"index": 17, "deck_name": "Draven Deck", "authors": "GBK", "date": "2026-07-25", "accolades": "Top 32, CN vs World", "source_url": "https://piltoverarchive.com/decks/view/9499d4e5-8350-40c4-a648-5bd9bdb103a5", "legend": "Draven, Glorious Executioner", "group_key": "Draven", "group_display": "Draven", "main_deck": [{"qty": 1, "name": "Draven, Showboat (Champion)", "type": "Unit", "energy": 5, "power": 1}, {"qty": 3, "name": "Noxus Hopeful", "type": "Unit", "energy": 4, "power": null}, {"qty": 3, "name": "Stacked Deck", "type": "Spell", "energy": 1, "power": null}, {"qty": 3, "name": "Tideturner", "type": "Unit", "energy": 2, "power": null}, {"qty": 3, "name": "Overzealous Fan", "type": "Unit", "energy": 2, "power": null}, {"qty": 3, "name": "Spinning Axe", "type": "Gear", "energy": 2, "power": 1}, {"qty": 2, "name": "Pouty Poro", "type": "Unit", "energy": 2, "power": null}, {"qty": 2, "name": "Falling Star", "type": "Spell", "energy": 2, "power": 2}, {"qty": 2, "name": "Gust", "type": "Spell", "energy": 1, "power": null}, {"qty": 2, "name": "Rebuke", "type": "Spell", "energy": 2, "power": 2}, {"qty": 2, "name": "Ferrous Forerunner", "type": "Unit", "energy": 6, "power": 1}, {"qty": 1, "name": "Cleave", "type": "Spell", "energy": 1, "power": null}, {"qty": 1, "name": "Switcheroo", "type": "Spell", "energy": 2, "power": 2}, {"qty": 1, "name": "Brittle Steel", "type": "Spell", "energy": 2, "power": 1}, {"qty": 1, "name": "Perfect Execution", "type": "Spell", "energy": 3, "power": 1}, {"qty": 3, "name": "Darius, Trifarian", "type": "Unit", "energy": 5, "power": 1}, {"qty": 3, "name": "Kai'Sa, Survivor", "type": "Unit", "energy": 4, "power": null}, {"qty": 2, "name": "Rek'Sai, Breacher", "type": "Unit", "energy": 3, "power": null}, {"qty": 2, "name": "Vex, Apathetic", "type": "Unit", "energy": 4, "power": null}], "battlefields": ["Zaun Warrens", "Seat of Power", "Star Spring"], "runes": {"Fury Rune": 6, "Chaos Rune": 6}, "sideboard": [{"qty": 3, "name": "Ravenbloom Prefect", "type": "Unit", "energy": 3, "power": null}, {"qty": 2, "name": "Brynhir Thundersong", "type": "Unit", "energy": 6, "power": null}, {"qty": 2, "name": "Hard Bargain", "type": "Spell", "energy": 2, "power": null}, {"qty": 1, "name": "Rebuke", "type": "Spell", "energy": 2, "power": 2}, {"qty": 1, "name": "Brittle Steel", "type": "Spell", "energy": 2, "power": 1}, {"qty": 1, "name": "Ocean Drake", "type": "Unit", "energy": 8, "power": 2}], "main_deck_note": null}, {"index": 18, "deck_name": "Kennen Control Take 2", "authors": "Anu & Sam", "date": "2026-08-01", "accolades": null, "source_url": null, "legend": "Kennen, Heart of the Tempest", "group_key": "Kennen", "group_display": "Kennen", "main_deck": [{"qty": 1, "name": "Kennen, Storm of Shuriken (Champion)", "type": "Unit", "energy": 3, "power": 1}, {"qty": 2, "name": "Fizz, Trickster", "type": "Unit", "energy": 3, "power": 1}, {"qty": 2, "name": "Bewitching Spirit", "type": "Unit", "energy": 3, "power": null}, {"qty": 2, "name": "Rhasa the Sunderer", "type": "Unit", "energy": 10, "power": 1}, {"qty": 2, "name": "Angler Beast", "type": "Unit", "energy": 5, "power": 1}, {"qty": 3, "name": "Stacked Deck", "type": "Spell", "energy": 1, "power": null}, {"qty": 3, "name": "Lightning Rush", "type": "Spell", "energy": 1, "power": null}, {"qty": 2, "name": "Cull the Weak", "type": "Spell", "energy": 2, "power": 1}, {"qty": 1, "name": "Salvage", "type": "Spell", "energy": 2, "power": 1}, {"qty": 3, "name": "Lacerate", "type": "Spell", "energy": 2, "power": 1}, {"qty": 2, "name": "The Ruination", "type": "Spell", "energy": 9, "power": 3}, {"qty": 2, "name": "Wind and Ghosts", "type": "Spell", "energy": 3, "power": 1}, {"qty": 3, "name": "Seal of Unity", "type": "Gear", "energy": 0, "power": 1}, {"qty": 3, "name": "Pack of Wonders", "type": "Gear", "energy": 2, "power": null}, {"qty": 3, "name": "Treasure Trove", "type": "Gear", "energy": 2, "power": null}, {"qty": 2, "name": "Last Rites", "type": "Gear", "energy": 3, "power": null}, {"qty": 2, "name": "The List", "type": "Gear", "energy": 1, "power": null}, {"qty": 2, "name": "Seal of Discord", "type": "Gear", "energy": 0, "power": 1}], "battlefields": ["Veiled Temple", "Zaun Warrens", "Sigil of the Storm"], "runes": {"Chaos Rune": 6, "Order Rune": 6}, "sideboard": [{"qty": 2, "name": "Salvage", "type": "Spell", "energy": 2, "power": 1}, {"qty": 1, "name": "The Ruination", "type": "Spell", "energy": 9, "power": 3}, {"qty": 2, "name": "Ravenbloom Prefect", "type": "Unit", "energy": 3, "power": null}, {"qty": 2, "name": "Mindsplitter", "type": "Unit", "energy": 7, "power": 2}, {"qty": 2, "name": "Gust", "type": "Spell", "energy": 1, "power": null}], "main_deck_note": null}, {"index": 19, "deck_name": "Zed Deck", "authors": "Niv Shachaf", "date": "2026-07-25", "accolades": "Top 32, CN vs World", "source_url": "https://piltoverarchive.com/decks/view/50ad21af-9b3d-42cf-8ec5-42e72b40c49c", "legend": "Zed, Master of Shadows", "group_key": "Zed", "group_display": "Zed", "main_deck": [{"qty": 1, "name": "Zed, From the Shadows (Champion)", "type": "Unit", "energy": 4, "power": 1}, {"qty": 3, "name": "Seal of Rage", "type": "Gear", "energy": 0, "power": 1}, {"qty": 3, "name": "Stacked Deck", "type": "Spell", "energy": 1, "power": null}, {"qty": 3, "name": "Traveling Merchant", "type": "Unit", "energy": 2, "power": null}, {"qty": 3, "name": "Switcheroo", "type": "Spell", "energy": 2, "power": 2}, {"qty": 3, "name": "Perfect Execution", "type": "Spell", "energy": 3, "power": 1}, {"qty": 3, "name": "Shadow Order Disciple", "type": "Unit", "energy": 2, "power": null}, {"qty": 3, "name": "Up from the Deep", "type": "Spell", "energy": 3, "power": null}, {"qty": 3, "name": "Death Mark", "type": "Spell", "energy": 2, "power": 1}, {"qty": 2, "name": "Falling Star", "type": "Spell", "energy": 2, "power": 2}, {"qty": 2, "name": "Ride the Wind", "type": "Spell", "energy": 2, "power": 1}, {"qty": 2, "name": "Blighted Battleaxe", "type": "Gear", "energy": 4, "power": null}, {"qty": 1, "name": "Cleave", "type": "Spell", "energy": 1, "power": null}, {"qty": 1, "name": "Hard Bargain", "type": "Spell", "energy": 2, "power": null}, {"qty": 3, "name": "Pyke, Dockside Butcher", "type": "Unit", "energy": 3, "power": null}, {"qty": 2, "name": "Kai'Sa, Survivor", "type": "Unit", "energy": 4, "power": null}, {"qty": 2, "name": "Rengar, Pouncing", "type": "Unit", "energy": 3, "power": 1}], "battlefields": ["Zaun Warrens", "Minefield", "Seat of Power"], "runes": {"Fury Rune": 7, "Chaos Rune": 5}, "sideboard": [{"qty": 2, "name": "Star-Crossed", "type": "Spell", "energy": 3, "power": 1}, {"qty": 2, "name": "Brittle Steel", "type": "Spell", "energy": 2, "power": 1}, {"qty": 2, "name": "Decree of Rage", "type": "Spell", "energy": 1, "power": 1}, {"qty": 1, "name": "Thermo Beam", "type": "Spell", "energy": 5, "power": 2}, {"qty": 1, "name": "Falling Star", "type": "Spell", "energy": 2, "power": 2}, {"qty": 1, "name": "Kha'Zix, Mutating Horror", "type": "Unit", "energy": 4, "power": 1}, {"qty": 1, "name": "Wind and Ghosts", "type": "Spell", "energy": 3, "power": 1}], "main_deck_note": null}, {"index": 20, "deck_name": "Ornn Deck", "authors": "Anu & Sam", "date": "2026-08-01", "accolades": null, "source_url": null, "legend": "Ornn, Fire Below the Mountain", "group_key": "Ornn", "group_display": "Ornn", "main_deck": [{"qty": 1, "name": "Ornn, Forge God (Champion)", "type": "Unit", "energy": 6, "power": null}, {"qty": 3, "name": "Dropboarder", "type": "Unit", "energy": 4, "power": null}, {"qty": 3, "name": "Patched Porobot", "type": "Unit", "energy": 2, "power": null}, {"qty": 3, "name": "Lonely Poro", "type": "Unit", "energy": 2, "power": null}, {"qty": 3, "name": "Scuttle Crab", "type": "Unit", "energy": 2, "power": null}, {"qty": 3, "name": "Steel Paws", "type": "Unit", "energy": 1, "power": null}, {"qty": 3, "name": "Discipline", "type": "Spell", "energy": 2, "power": null}, {"qty": 3, "name": "Defy", "type": "Spell", "energy": 1, "power": 1}, {"qty": 3, "name": "Sprite Fountain", "type": "Gear", "energy": 2, "power": 1}, {"qty": 1, "name": "Shurelya's Requiem", "type": "Gear", "energy": 4, "power": 2}, {"qty": 3, "name": "Brutalizer", "type": "Gear", "energy": 2, "power": null}, {"qty": 3, "name": "Poro Snax", "type": "Gear", "energy": 1, "power": 1}, {"qty": 3, "name": "Sterak's Gage", "type": "Gear", "energy": 3, "power": 2}, {"qty": 2, "name": "Guardian Angel", "type": "Gear", "energy": 2, "power": null}, {"qty": 3, "name": "Mask of Foresight", "type": "Gear", "energy": 2, "power": null}], "battlefields": ["Ornn's Forge", "Seat of Power", "Emperor's Dais"], "runes": {"Calm Rune": 6, "Mind Rune": 6}, "sideboard": [{"qty": 2, "name": "Charm", "type": "Spell", "energy": 1, "power": 1}, {"qty": 2, "name": "Not So Fast", "type": "Spell", "energy": 2, "power": 1}, {"qty": 2, "name": "Turn to Dust", "type": "Spell", "energy": 2, "power": null}, {"qty": 1, "name": "Forgefire Cape", "type": "Gear", "energy": 4, "power": 2}, {"qty": 3, "name": "Disarming Rake", "type": "Unit", "energy": 3, "power": 1}], "main_deck_note": null}, {"index": 21, "deck_name": "Vex Spiderlings", "authors": "Frobei", "date": "2026-07-24", "accolades": null, "source_url": "https://piltoverarchive.com/decks/view/423d43c9-6142-47f3-b44d-77dcfded3431", "legend": "Vex, Gloomist", "group_key": "Vex", "group_display": "Vex", "main_deck": [{"qty": 1, "name": "Vex, Apathetic (Champion)", "type": "Unit", "energy": 4, "power": null}, {"qty": 23, "name": "Spiderling", "type": "Unit", "energy": 3, "power": null}, {"qty": 3, "name": "Emperor's Divide", "type": "Spell", "energy": 2, "power": null}, {"qty": 3, "name": "Back Off", "type": "Spell", "energy": 3, "power": null}, {"qty": 2, "name": "Defy", "type": "Spell", "energy": 1, "power": 1}, {"qty": 2, "name": "Double Trouble", "type": "Spell", "energy": 2, "power": null}, {"qty": 2, "name": "Existential Dread", "type": "Spell", "energy": 1, "power": 1}, {"qty": 1, "name": "Invert Timelines", "type": "Spell", "energy": 3, "power": 1}, {"qty": 1, "name": "Not So Fast", "type": "Spell", "energy": 2, "power": 1}, {"qty": 1, "name": "Hard Bargain", "type": "Spell", "energy": 2, "power": null}, {"qty": 1, "name": "Star-Crossed", "type": "Spell", "energy": 3, "power": 1}], "battlefields": ["Bandle Tree", "Trifarian War Camp", "Power Nexus"], "runes": {"Calm Rune": 6, "Chaos Rune": 6}, "sideboard": [{"qty": 3, "name": "Disarming Rake", "type": "Unit", "energy": 3, "power": 1}, {"qty": 2, "name": "Hard Bargain", "type": "Spell", "energy": 2, "power": null}, {"qty": 2, "name": "Star-Crossed", "type": "Spell", "energy": 3, "power": 1}, {"qty": 2, "name": "Baron Nashor", "type": "Unit", "energy": 10, "power": 3}, {"qty": 1, "name": "Not So Fast", "type": "Spell", "energy": 2, "power": 1}], "main_deck_note": "Totals 39 cards as given by the author, one short of a typical 40-card main deck."}, {"index": 22, "deck_name": "Azir Deck", "authors": "MooshuBeef", "date": "2026-08-09", "accolades": null, "source_url": null, "legend": "Azir, Emperor of the Sands", "group_key": "Azir", "group_display": "Azir", "main_deck": [{"qty": 1, "name": "Azir, Sovereign (Champion)", "type": "Unit", "energy": 4, "power": null}, {"qty": 3, "name": "Defy", "type": "Spell", "energy": 1, "power": 1}, {"qty": 3, "name": "Discipline", "type": "Spell", "energy": 2, "power": null}, {"qty": 3, "name": "Doran's Shield", "type": "Gear", "energy": 1, "power": null}, {"qty": 3, "name": "Brutalizer", "type": "Gear", "energy": 2, "power": null}, {"qty": 3, "name": "Eye of the Herald", "type": "Gear", "energy": 1, "power": null}, {"qty": 3, "name": "Guards!", "type": "Spell", "energy": 3, "power": null}, {"qty": 3, "name": "Deathgrip", "type": "Spell", "energy": 2, "power": null}, {"qty": 3, "name": "Arise!", "type": "Spell", "energy": 6, "power": 1}, {"qty": 3, "name": "Soul Sword", "type": "Gear", "energy": 1, "power": null}, {"qty": 2, "name": "Hidden Blade", "type": "Spell", "energy": 2, "power": 1}, {"qty": 2, "name": "B.F. Sword", "type": "Gear", "energy": 4, "power": null}, {"qty": 2, "name": "Resonating Strike", "type": "Spell", "energy": 2, "power": 1}, {"qty": 2, "name": "Shady Spectacles", "type": "Gear", "energy": 4, "power": null}, {"qty": 1, "name": "Salvage", "type": "Spell", "energy": 2, "power": 1}, {"qty": 2, "name": "Riven, Shattered", "type": "Unit", "energy": 3, "power": 1}, {"qty": 1, "name": "Vi, Peacekeeper", "type": "Unit", "energy": 5, "power": 1}], "battlefields": ["Trifarian War Camp", "Hall of Legends", "Seat of Power"], "runes": {"Calm Rune": 6, "Order Rune": 6}, "sideboard": [{"qty": 2, "name": "Charm", "type": "Spell", "energy": 1, "power": 1}, {"qty": 2, "name": "Salvage", "type": "Spell", "energy": 2, "power": 1}, {"qty": 2, "name": "Ashe, Focused", "type": "Unit", "energy": 5, "power": 1}, {"qty": 1, "name": "Vi, Peacekeeper", "type": "Unit", "energy": 5, "power": 1}, {"qty": 1, "name": "Sanction", "type": "Spell", "energy": 3, "power": 1}, {"qty": 1, "name": "Ki Barrier", "type": "Spell", "energy": 2, "power": 1}], "main_deck_note": null}, {"index": 23, "deck_name": "Bug Build", "authors": "Will P", "date": "2026-08-09", "accolades": null, "source_url": "https://piltoverarchive.com/decks/view/aee71058-19de-4ad8-b51e-1e51130e1818", "legend": "Kha'Zix, Voidreaver", "group_key": "Kha'Zix", "group_display": "Kha'Zix", "main_deck": [{"qty": 1, "name": "Kha'Zix, Mutating Horror (Champion)", "type": "Unit", "energy": 4, "power": 1}, {"qty": 3, "name": "Stacked Deck", "type": "Spell", "energy": 1, "power": null}, {"qty": 3, "name": "Traveling Merchant", "type": "Unit", "energy": 2, "power": null}, {"qty": 3, "name": "Grim Resolve", "type": "Spell", "energy": 2, "power": null}, {"qty": 3, "name": "Irresistible Faefolk", "type": "Unit", "energy": 2, "power": null}, {"qty": 3, "name": "Void Assault", "type": "Spell", "energy": 2, "power": 1}, {"qty": 3, "name": "Up from the Deep", "type": "Spell", "energy": 3, "power": null}, {"qty": 3, "name": "Gust Monk", "type": "Unit", "energy": 2, "power": null}, {"qty": 2, "name": "Punch First", "type": "Spell", "energy": 1, "power": 2}, {"qty": 2, "name": "Star-Crossed", "type": "Spell", "energy": 3, "power": 1}, {"qty": 2, "name": "Onslaught", "type": "Spell", "energy": 4, "power": null}, {"qty": 1, "name": "Sabotage", "type": "Spell", "energy": 1, "power": 1}, {"qty": 1, "name": "Ride the Wind", "type": "Spell", "energy": 2, "power": 1}, {"qty": 1, "name": "Hard Bargain", "type": "Spell", "energy": 2, "power": null}, {"qty": 1, "name": "Wind and Ghosts", "type": "Spell", "energy": 3, "power": 1}, {"qty": 3, "name": "Fizz, Trickster", "type": "Unit", "energy": 3, "power": 1}, {"qty": 2, "name": "Rengar, Trophy Hunter", "type": "Unit", "energy": 5, "power": 1}, {"qty": 2, "name": "Zed, Without a Sound", "type": "Unit", "energy": 5, "power": null}, {"qty": 1, "name": "Vex, Apathetic", "type": "Unit", "energy": 4, "power": null}], "battlefields": ["Sunken Temple", "Star Spring", "Threshold of the Gray"], "runes": {"Body Rune": 6, "Chaos Rune": 6}, "sideboard": [{"qty": 2, "name": "Sabotage", "type": "Spell", "energy": 1, "power": 1}, {"qty": 2, "name": "Decree of Strength", "type": "Spell", "energy": 1, "power": null}, {"qty": 2, "name": "Ravenbloom Prefect", "type": "Unit", "energy": 3, "power": null}, {"qty": 1, "name": "Acceptable Losses", "type": "Spell", "energy": 1, "power": null}, {"qty": 1, "name": "Akshan, Mischievous", "type": "Unit", "energy": 4, "power": null}, {"qty": 1, "name": "Switcheroo", "type": "Spell", "energy": 2, "power": 2}, {"qty": 1, "name": "Vex, Apathetic", "type": "Unit", "energy": 4, "power": null}], "main_deck_note": null}, {"index": 24, "deck_name": "Best of Ottowa Irelia", "authors": "Guubums", "date": "2026-08-09", "accolades": "Won Best of, Ottowa Showdown", "source_url": "https://piltoverarchive.com/decks/view/5de9b326-6894-49c7-aa0b-9bfdb61ecca5", "legend": "Irelia, Blade Dancer", "group_key": "Irelia", "group_display": "Irelia", "main_deck": [{"qty": 1, "name": "Irelia, Fervent (Champion)", "type": "Unit", "energy": 5, "power": null}, {"qty": 3, "name": "Defy", "type": "Spell", "energy": 1, "power": 1}, {"qty": 3, "name": "Discipline", "type": "Spell", "energy": 2, "power": null}, {"qty": 3, "name": "Tideturner", "type": "Unit", "energy": 2, "power": null}, {"qty": 3, "name": "Stellacorn Herder", "type": "Unit", "energy": 4, "power": null}, {"qty": 3, "name": "Defiant Dance", "type": "Spell", "energy": 1, "power": 1}, {"qty": 2, "name": "Charm", "type": "Spell", "energy": 1, "power": 1}, {"qty": 2, "name": "En Garde", "type": "Spell", "energy": 1, "power": null}, {"qty": 2, "name": "Ride the Wind", "type": "Spell", "energy": 2, "power": 1}, {"qty": 2, "name": "Boots of Swiftness", "type": "Gear", "energy": 3, "power": null}, {"qty": 2, "name": "Scuttle Crab", "type": "Unit", "energy": 2, "power": null}, {"qty": 2, "name": "Up from the Deep", "type": "Spell", "energy": 3, "power": null}, {"qty": 1, "name": "Rebuke", "type": "Spell", "energy": 2, "power": 2}, {"qty": 1, "name": "Flash", "type": "Spell", "energy": 2, "power": null}, {"qty": 1, "name": "Not So Fast", "type": "Spell", "energy": 2, "power": 1}, {"qty": 1, "name": "Guardian Angel", "type": "Gear", "energy": 2, "power": null}, {"qty": 1, "name": "Switcheroo", "type": "Spell", "energy": 2, "power": 2}, {"qty": 1, "name": "Forgotten Signpost", "type": "Gear", "energy": 2, "power": null}, {"qty": 1, "name": "Star-Crossed", "type": "Spell", "energy": 3, "power": 1}, {"qty": 1, "name": "Twilight Shroud", "type": "Spell", "energy": 1, "power": null}, {"qty": 1, "name": "Gust Monk", "type": "Unit", "energy": 2, "power": null}, {"qty": 1, "name": "Kha'Zix, Mutating Horror", "type": "Unit", "energy": 4, "power": 1}, {"qty": 1, "name": "Pyke, Returned", "type": "Unit", "energy": 3, "power": null}, {"qty": 1, "name": "Akali, Silent", "type": "Unit", "energy": 4, "power": 1}], "battlefields": ["Targon's Peak", "Sunken Temple", "Abandoned Hall"], "runes": {"Calm Rune": 6, "Chaos Rune": 6}, "sideboard": [{"qty": 2, "name": "Adaptatron", "type": "Unit", "energy": 4, "power": null}, {"qty": 1, "name": "Star-Crossed", "type": "Spell", "energy": 3, "power": 1}, {"qty": 1, "name": "Abandon", "type": "Spell", "energy": 2, "power": null}, {"qty": 1, "name": "Pyke, Returned", "type": "Unit", "energy": 3, "power": null}, {"qty": 1, "name": "Vex, Apathetic", "type": "Unit", "energy": 4, "power": null}, {"qty": 1, "name": "Twilight Shroud", "type": "Spell", "energy": 1, "power": null}, {"qty": 1, "name": "Crumbling Sands", "type": "Spell", "energy": 1, "power": 1}, {"qty": 1, "name": "Ravenbloom Prefect", "type": "Unit", "energy": 3, "power": null}, {"qty": 1, "name": "Akali, Silent", "type": "Unit", "energy": 4, "power": 1}], "main_deck_note": null}, {"index": 25, "deck_name": "Vi Best of Ottowa", "authors": "Grenton", "date": "2026-08-09", "accolades": null, "source_url": "https://piltoverarchive.com/decks/view/1db45d40-5be7-4d79-b2b1-d42afa8af99e", "legend": "Vi, Piltover Enforcer", "group_key": "Vi", "group_display": "Vi", "main_deck": [{"qty": 1, "name": "Vi, Peacekeeper (Champion)", "type": "Unit", "energy": 5, "power": 1}, {"qty": 3, "name": "Honest Broker", "type": "Unit", "energy": 2, "power": null}, {"qty": 3, "name": "Inferna", "type": "Unit", "energy": 2, "power": null}, {"qty": 2, "name": "Cleave", "type": "Spell", "energy": 1, "power": null}, {"qty": 2, "name": "Noxus Hopeful", "type": "Unit", "energy": 4, "power": null}, {"qty": 2, "name": "Hidden Blade", "type": "Spell", "energy": 2, "power": 1}, {"qty": 2, "name": "Gem Jammer", "type": "Unit", "energy": 2, "power": null}, {"qty": 2, "name": "Ferrous Forerunner", "type": "Unit", "energy": 6, "power": 1}, {"qty": 2, "name": "Long Sword", "type": "Gear", "energy": 2, "power": 1}, {"qty": 2, "name": "Deathgrip", "type": "Spell", "energy": 2, "power": null}, {"qty": 2, "name": "Hextech Gauntlets", "type": "Gear", "energy": 3, "power": null}, {"qty": 1, "name": "Mischievous Marai", "type": "Unit", "energy": 2, "power": null}, {"qty": 1, "name": "Grim Apothecary", "type": "Unit", "energy": 3, "power": null}, {"qty": 1, "name": "Perfect Execution", "type": "Spell", "energy": 3, "power": 1}, {"qty": 1, "name": "Twilight Reveler", "type": "Unit", "energy": 3, "power": null}, {"qty": 3, "name": "Kai'Sa, Survivor", "type": "Unit", "energy": 4, "power": null}, {"qty": 2, "name": "Darius, Trifarian", "type": "Unit", "energy": 5, "power": 1}, {"qty": 2, "name": "Rengar, Pouncing", "type": "Unit", "energy": 3, "power": 1}, {"qty": 2, "name": "Rek'Sai, Breacher", "type": "Unit", "energy": 3, "power": null}, {"qty": 2, "name": "Jhin, Murderous Artist", "type": "Unit", "energy": 4, "power": 1}, {"qty": 1, "name": "Shen, Kinkou", "type": "Unit", "energy": 3, "power": 1}, {"qty": 1, "name": "Pyke, Dockside Butcher", "type": "Unit", "energy": 3, "power": null}], "battlefields": ["Windswept Hillock", "Seat of Power", "Star Spring"], "runes": {"Fury Rune": 7, "Order Rune": 5}, "sideboard": [{"qty": 2, "name": "Falling Star", "type": "Spell", "energy": 2, "power": 2}, {"qty": 2, "name": "Cull the Weak", "type": "Spell", "energy": 2, "power": 1}, {"qty": 2, "name": "Salvage", "type": "Spell", "energy": 2, "power": 1}, {"qty": 1, "name": "Deathgrip", "type": "Spell", "energy": 2, "power": null}, {"qty": 1, "name": "Hextech Gauntlets", "type": "Gear", "energy": 3, "power": null}, {"qty": 1, "name": "Vi, Peacekeeper", "type": "Unit", "energy": 5, "power": 1}, {"qty": 1, "name": "Ki Barrier", "type": "Spell", "energy": 2, "power": 1}], "main_deck_note": null}]
+</script>
+
+<script>
+const DECKS = JSON.parse(document.getElementById('deck-data').textContent);
+
+const LEGEND_ART = {
+  "Annie": {img: "assets/legends/annie.png", pos: "center 15%"},
+  "Kennen": {img: "assets/legends/kennen.png", pos: "center 15%"},
+  "Diana": {img: "assets/legends/diana.png", pos: "center 12%"},
+  "Draven": {img: "assets/legends/draven.png", pos: "center 18%"},
+  "Irelia": {img: "assets/legends/irelia.png", pos: "center 14%"},
+  "Mel": {img: "assets/legends/mel.png", pos: "center 20%"},
+  "Akali": {img: "assets/legends/akali.png", pos: "center 16%"},
+  "Azir": {img: "assets/legends/azir.png", pos: "center 22%"},
+  "Ezreal": {img: "assets/legends/ezreal.png", pos: "center 14%"},
+  "Kai'Sa": {img: "assets/legends/kaisa.png", pos: "center 18%"},
+  "Nasus": {img: "assets/legends/nasus.png", pos: "center 20%"},
+  "Ornn": {img: "assets/legends/ornn.png", pos: "center 16%"},
+  "Shen": {img: "assets/legends/shen.png", pos: "center 15%"},
+  "Vex": {img: "assets/legends/vex.png", pos: "center 18%"},
+  "Zed": {img: "assets/legends/zed.png", pos: "center 14%"},
+  "Kha'Zix": {img: "assets/legends/khazix.png", pos: "center 20%"},
+  "Vi": {img: "assets/legends/vi.png", pos: "center 12%"}
+};
+
+const RUNE_COLOR = {
+  "Fury Rune": "var(--rune-fury)",
+  "Calm Rune": "var(--rune-calm)",
+  "Mind Rune": "var(--rune-mind)",
+  "Chaos Rune": "var(--rune-chaos)",
+  "Order Rune": "var(--rune-order)",
+  "Body Rune": "var(--rune-body)"
+};
+
+function groupBy(arr, fn){
+  const m = new Map();
+  arr.forEach(x=>{
+    const k = fn(x);
+    if(!m.has(k)) m.set(k, []);
+    m.get(k).push(x);
+  });
+  return m;
+}
+
+const GROUPS = groupBy(DECKS, d => d.group_key);
+// sort each group's decks by date ascending
+for (const [k, arr] of GROUPS){
+  arr.sort((a,b)=> a.date.localeCompare(b.date));
+}
+
+// ---------- stat row ----------
+(function renderStats(){
+  const totalDecks = DECKS.length;
+  const totalLegends = GROUPS.size;
+  const dates = DECKS.map(d=>d.date).sort();
+  const accoladeCount = DECKS.filter(d=>d.accolades).length;
+  const el = document.getElementById('stat-row');
+  el.innerHTML = `
+    <div class="stat"><b>${totalDecks}</b> decklists</div>
+    <div class="stat"><b>${totalLegends}</b> legends</div>
+    <div class="stat"><b>${accoladeCount}</b> tournament results</div>
+    <div class="stat"><b>${dates[0]}</b> &rarr; <b>${dates[dates.length-1]}</b></div>
+  `;
+})();
+
+// ---------- legend crest grid ----------
+function initials(name){
+  return name.replace(/'/g,'').slice(0,2).toUpperCase();
+}
+
+function renderGrid(){
+  const grid = document.getElementById('legend-grid');
+  grid.innerHTML = '';
+  const keys = [...GROUPS.keys()].sort((a,b)=> GROUPS.get(a)[0].group_display.localeCompare(GROUPS.get(b)[0].group_display));
+  keys.forEach(key=>{
+    const arr = GROUPS.get(key);
+    const display = arr[0].group_display;
+    const champ = arr[0].legend;
+    const hasTrophy = arr.some(d=>d.accolades);
+
+    // aggregate rune totals across all versions for the color bar
+    const runeTotals = {};
+    arr.forEach(d=>{
+      Object.entries(d.runes).forEach(([rn, qty])=>{
+        runeTotals[rn] = (runeTotals[rn]||0) + qty;
+      });
+    });
+    const totalRunes = Object.values(runeTotals).reduce((a,b)=>a+b,0) || 1;
+
+    const art = LEGEND_ART[display];
+    const badgeInner = art ? `<img src="${art.img}" alt="${display} legend art" style="object-position:${art.pos}">` : initials(display);
+
+    const card = document.createElement('button');
+    card.className = 'crest';
+    card.setAttribute('type','button');
+    card.innerHTML = `
+      <div class="hexrow">
+        <div class="hexbadge">${badgeInner}</div>
+        <div class="name-block">
+          <div class="legend-name">${display}</div>
+          <div class="champ-name">${champ}</div>
+        </div>
+      </div>
+      <div class="meta-line">
+        <span>${arr.length} build${arr.length>1?'s':''} tracked</span>
+        ${hasTrophy ? '<span class="trophy">&#9733; Top 32</span>' : ''}
+      </div>
+      <div class="rune-bar">
+        ${Object.entries(runeTotals).map(([rn,qty])=>
+          `<span style="width:${(qty/totalRunes*100).toFixed(1)}%; background:${RUNE_COLOR[rn]||'#555'}"></span>`
+        ).join('')}
+      </div>
+    `;
+    card.addEventListener('click', ()=> openDetail(key));
+    grid.appendChild(card);
+  });
+}
+
+// ---------- diff engine ----------
+function computeGroupDiffs(arr){
+  // main deck card presence across versions
+  const presence = new Map(); // name -> [{vi, qty}]
+  arr.forEach((d, vi)=>{
+    d.main_deck.forEach(c=>{
+      if(!presence.has(c.name)) presence.set(c.name, []);
+      presence.get(c.name).push({vi, qty:c.qty});
+    });
+  });
+
+  // sideboard card presence across versions
+  const sbPresence = new Map();
+  arr.forEach((d, vi)=>{
+    d.sideboard.forEach(c=>{
+      if(!sbPresence.has(c.name)) sbPresence.set(c.name, []);
+      sbPresence.get(c.name).push({vi, qty:c.qty});
+    });
+  });
+
+  // battlefield presence
+  const bfPresence = new Map();
+  arr.forEach((d, vi)=>{
+    d.battlefields.forEach(bf=>{
+      if(!bfPresence.has(bf)) bfPresence.set(bf, []);
+      bfPresence.get(bf).push(vi);
+    });
+  });
+
+  // rune presence (by rune name, tracking qty per version)
+  const runePresence = new Map();
+  arr.forEach((d, vi)=>{
+    Object.entries(d.runes).forEach(([rn, qty])=>{
+      if(!runePresence.has(rn)) runePresence.set(rn, []);
+      runePresence.get(rn).push({vi, qty});
+    });
+  });
+
+  return arr.map((d, vi)=>{
+    const cardStatus = {}; // name -> {status: 'unique'|'qtydiff'|'shared', otherQtys:[...]}
+    d.main_deck.forEach(c=>{
+      const entries = presence.get(c.name);
+      const others = entries.filter(e=>e.vi!==vi);
+      if(others.length===0){
+        cardStatus[c.name] = {status:'unique'};
+      } else {
+        const otherQtys = [...new Set(others.map(o=>o.qty))];
+        const allSame = otherQtys.length===1 && otherQtys[0]===c.qty;
+        cardStatus[c.name] = allSame ? {status:'shared'} : {status:'qtydiff', otherQtys};
+      }
+    });
+
+    const sbStatus = {}; // sideboard equivalent of cardStatus
+    d.sideboard.forEach(c=>{
+      const entries = sbPresence.get(c.name);
+      const others = entries.filter(e=>e.vi!==vi);
+      if(others.length===0){
+        sbStatus[c.name] = {status:'unique'};
+      } else {
+        const otherQtys = [...new Set(others.map(o=>o.qty))];
+        const allSame = otherQtys.length===1 && otherQtys[0]===c.qty;
+        sbStatus[c.name] = allSame ? {status:'shared'} : {status:'qtydiff', otherQtys};
+      }
+    });
+
+    const bfStatus = {};
+    d.battlefields.forEach(bf=>{
+      const entries = bfPresence.get(bf);
+      const others = entries.filter(v=>v!==vi);
+      bfStatus[bf] = others.length===0 ? 'unique' : 'shared';
+    });
+
+    const runeStatus = {};
+    Object.entries(d.runes).forEach(([rn, qty])=>{
+      const entries = runePresence.get(rn);
+      const others = entries.filter(e=>e.vi!==vi);
+      if(others.length===0){
+        runeStatus[rn] = {status:'unique'};
+      } else {
+        const otherQtys = [...new Set(others.map(o=>o.qty))];
+        const allSame = otherQtys.length===1 && otherQtys[0]===qty;
+        runeStatus[rn] = allSame ? {status:'shared'} : {status:'qtydiff', otherQtys};
+      }
+    });
+
+    // cards missing here but present in siblings
+    const dropped = [];
+    presence.forEach((entries, name)=>{
+      const inThis = entries.some(e=>e.vi===vi);
+      if(!inThis){
+        dropped.push(name);
+      }
+    });
+
+    return {deck:d, cardStatus, sbStatus, bfStatus, runeStatus, dropped};
+  });
+}
+
+function buildCallout(diff, arr){
+  const adds = [];
+  Object.entries(diff.cardStatus).forEach(([name, s])=>{
+    if(s.status==='unique'){
+      const qty = diff.deck.main_deck.find(c=>c.name===name).qty;
+      adds.push(`${qty}x ${name}`);
+    }
+  });
+
+  const lines = [];
+  if(adds.length) lines.push(`<b>Only here:</b> ${adds.join(', ')}`);
+
+  return lines;
+}
+
+// ---------- detail view ----------
+let currentKey = null;
+let currentDiffs = null;
+let currentVi = 0;
+
+function openDetail(key){
+  currentKey = key;
+  const arr = GROUPS.get(key);
+  currentDiffs = arr.length>1 ? computeGroupDiffs(arr) : null;
+  currentVi = arr.length-1; // default to most recent version
+
+  document.getElementById('view-grid').style.display = 'none';
+  document.getElementById('view-detail').style.display = 'block';
+  window.scrollTo({top:0, behavior:'instant' in window ? 'instant':'auto'});
+
+  const display = arr[0].group_display;
+  const champ = arr[0].legend;
+  const dArt = LEGEND_ART[display];
+  document.getElementById('d-hex').innerHTML = dArt ? `<img src="${dArt.img}" alt="${display} legend art" style="object-position:${dArt.pos}">` : initials(display);
+  document.getElementById('d-name').textContent = display;
+  document.getElementById('d-champ').textContent = champ;
+  document.getElementById('d-sub').textContent = arr.length>1
+    ? `${arr.length} tracked builds, ${arr[0].date} \u2192 ${arr[arr.length-1].date}. Differences below are highlighted against the other builds of this legend.`
+    : `Only one build tracked for this legend so far.`;
+
+  renderVersionRail(arr);
+  renderVersionPanel(arr);
+}
+
+function renderVersionRail(arr){
+  const rail = document.getElementById('version-rail');
+  rail.innerHTML = '';
+  if(arr.length<2){ rail.style.display='none'; return; }
+  rail.style.display='flex';
+  arr.forEach((d, vi)=>{
+    const tab = document.createElement('button');
+    tab.className = 'vtab' + (vi===currentVi ? ' active' : '');
+    tab.setAttribute('type','button');
+    tab.innerHTML = `
+      <div class="vdate">${d.date}</div>
+      <div class="vauthor">${d.authors}</div>
+      <div class="vname">${d.deck_name}</div>
+      ${d.accolades ? `<div class="vtrophy">&#9733; ${d.accolades}</div>` : ''}
+    `;
+    tab.addEventListener('click', ()=>{
+      currentVi = vi;
+      renderVersionRail(arr);
+      renderVersionPanel(arr);
+    });
+    rail.appendChild(tab);
+  });
+}
+
+function renderVersionPanel(arr){
+  const panel = document.getElementById('version-panel');
+  const d = arr[currentVi];
+  const diff = currentDiffs ? currentDiffs[currentVi] : null;
+  CURRENT_DECK_FOR_EXPORT = d;
+  CURRENT_DIFF_FOR_EXPORT = diff;
+
+  // full-width title bar: name, authors, date, accolades
+  let header = `<div class="meta-card-full">
+    <div class="mc-title">${d.deck_name}</div>
+    <div class="mc-row">
+      <div class="mc-item"><span class="lbl">Author${d.authors.includes('&')?'s':''}</span><b>${d.authors}</b></div>
+      <div class="mc-item"><span class="lbl">Date</span><b>${d.date}</b></div>
+      ${d.accolades ? `<div class="mc-item"><span class="lbl">Accolades</span><b style="color:var(--gold)">&#9733; ${d.accolades}</b></div>` : ''}
+    </div>
+  </div>`;
+
+  // action row: export + deck link
+  header += `<div class="action-row">
+    <button class="action-btn" type="button" onclick="openExportModal()">Export Plain Text</button>
+    ${d.source_url
+      ? `<a class="action-btn" href="${d.source_url}" target="_blank" rel="noopener">Deck Link</a>`
+      : `<span class="action-btn disabled">No Link</span>`}
+  </div>`;
+
+  let left = '';
+
+  // main deck table
+  left += `<div class="section-title">Main Deck &middot; ${d.main_deck.reduce((s,c)=>s+c.qty,0)} cards</div>`;
+  left += `<table class="decktable"><thead><tr>
+    <th>Qty</th><th>Card</th><th>Type</th><th>Energy</th><th>Power</th>
+  </tr></thead><tbody>`;
+  d.main_deck.forEach(c=>{
+    const st = diff ? diff.cardStatus[c.name] : null;
+    const rowClass = st && st.status==='unique' ? 'row-unique' : (st && st.status==='qtydiff' ? 'row-qtydiff' : '');
+    const chip = st && st.status==='unique' ? '<span class="chip unique">unique to this build</span>'
+      : st && st.status==='qtydiff' ? `<span class="chip qtydiff">others run ${st.otherQtys.join('/')}x</span>` : '';
+    left += `<tr class="${rowClass}">
+      <td class="qty">${c.qty}</td>
+      <td>${c.name}${chip}</td>
+      <td class="ctype">${c.type}</td>
+      <td class="cost">${c.energy===null?'&ndash;':c.energy}</td>
+      <td class="cost">${c.power===null?'&ndash;':c.power}</td>
+    </tr>`;
+  });
+  left += `</tbody></table>`;
+  if(d.main_deck_note){
+    left += `<div class="note-line">${d.main_deck_note}</div>`;
+  }
+
+  // sideboard (collapsed, not diffed)
+  left += `<div class="section-title">Sideboard &middot; ${d.sideboard.reduce((s,c)=>s+c.qty,0)} cards</div>`;
+  left += `<table class="decktable"><thead><tr>
+    <th>Qty</th><th>Card</th><th>Type</th><th>Energy</th><th>Power</th>
+  </tr></thead><tbody>`;
+  d.sideboard.forEach(c=>{
+    const st = diff ? diff.sbStatus[c.name] : null;
+    const rowClass = st && st.status==='unique' ? 'row-unique' : (st && st.status==='qtydiff' ? 'row-qtydiff' : '');
+    const chip = st && st.status==='unique' ? '<span class="chip unique">unique to this build</span>'
+      : st && st.status==='qtydiff' ? `<span class="chip qtydiff">others run ${st.otherQtys.join('/')}x</span>` : '';
+    left += `<tr class="${rowClass}">
+      <td class="qty">${c.qty}</td>
+      <td>${c.name}${chip}</td>
+      <td class="ctype">${c.type}</td>
+      <td class="cost">${c.energy===null?'&ndash;':c.energy}</td>
+      <td class="cost">${c.power===null?'&ndash;':c.power}</td>
+    </tr>`;
+  });
+  left += `</tbody></table>`;
+
+  // right column: battlefields/runes, then diff callout, then Turn 1 analysis
+  let right = buildBattlefieldRuneHTML(d, diff);
+
+  if(arr.length<2){
+    right += `<div class="single-note">No sibling builds tracked for this legend yet, so there's nothing to diff against. Once another ${d.group_display} list comes in, differences will be highlighted here automatically.</div>`;
+  } else {
+    const lines = buildCallout(diff, arr);
+    right += `<div class="callout">
+      <h3>&#9670; What makes this build different (Main Board)</h3>
+      ${lines.length ? `<ul>${lines.map(l=>`<li>${l}</li>`).join('')}</ul>` : `<div class="empty">No cards in this build are unique to it.</div>`}
+    </div>`;
+  }
+
+  right += buildTurn1SidebarHTML(d);
+
+  panel.innerHTML = `${header}<div class="detail-columns">
+    <div class="detail-left">${left}</div>
+    <div class="detail-right">${right}</div>
+  </div>`;
+}
+
+document.getElementById('back-btn').addEventListener('click', ()=>{
+  document.getElementById('view-detail').style.display = 'none';
+  document.getElementById('view-grid').style.display = 'block';
+  window.scrollTo({top:0, behavior:'instant' in window ? 'instant':'auto'});
+});
+
+renderGrid();
+
+// ======================================================================
+// Turn 1 Analysis
+// ======================================================================
+
+// Master list of spells that genuinely play a unit onto the board as a real,
+// unconditional development play. Derived from scanning the FULL card archive
+// (not just logged decks) and manually ruled on card-by-card with the user.
+// Re-scan the full archive whenever new cards/sets are added.
+const QUALIFYING_UNIT_SPELLS = new Set(["Death Mark", "Desert's Call", "Guards!", "Sprite Call", "Up from the Deep"]);
+// No gear-making spell currently qualifies as a real turn 1 play (Bushwhack,
+// Blood Money, and Wages of Pain were all manually excluded; Deadly Flourish
+// is disqualified by cost alone). Kept as an empty set for symmetry / future use.
+const QUALIFYING_GEAR_SPELLS = new Set([]);
+
+function niceMax(v){
+  if(v<=5) return 5;
+  if(v<=10) return 10;
+  if(v<=20) return 20;
+  if(v<=25) return 25;
+  if(v<=30) return 30;
+  if(v<=40) return 40;
+  return Math.ceil(v/10)*10;
+}
+
+function isTurn1Qualifying(card, maxEnergy){
+  if(card.energy===null || card.energy>maxEnergy) return false;
+  if(card.type==='Unit' || card.type==='Gear') return true;
+  if(card.type==='Spell' && (QUALIFYING_UNIT_SPELLS.has(card.name) || QUALIFYING_GEAR_SPELLS.has(card.name))) return true;
+  return false;
+}
+
+function sortByEnergyThenPower(cards){
+  return cards.slice().sort((a,b)=>{
+    if(a.energy !== b.energy) return a.energy - b.energy;
+    const ap = a.power===null ? -1 : a.power;
+    const bp = b.power===null ? -1 : b.power;
+    if(ap !== bp) return ap - bp;
+    return a.name.localeCompare(b.name);
+  });
+}
+
+function typeCumulativeSeries(deck, type, gridMax){
+  const cards = deck.main_deck.filter(c=>c.type===type && c.energy!==null);
+  const byEnergy = {};
+  cards.forEach(c=>{ byEnergy[c.energy] = (byEnergy[c.energy]||0) + c.qty; });
+  const points = [];
+  let running = 0;
+  for(let x=0; x<=gridMax; x++){
+    if(byEnergy[x]){ running += byEnergy[x]; }
+    points.push({x, y: running, changed: !!byEnergy[x]});
+  }
+  return points;
+}
+
+function stepPathBefore(points, xScale, yScale, xMin, xMax){
+  // value at x takes effect starting exactly at x (riser lands on the point's own x)
+  let d = `M ${xScale(xMin)} ${yScale(points[0] ? points[0].y : 0)}`;
+  let prevY = points[0] ? (points[0].x===xMin ? points[0].y : 0) : 0;
+  points.forEach(p=>{
+    d += ` L ${xScale(p.x)} ${yScale(prevY)}`;
+    d += ` L ${xScale(p.x)} ${yScale(p.y)}`;
+    prevY = p.y;
+  });
+  d += ` L ${xScale(xMax)} ${yScale(prevY)}`;
+  return d;
+}
+
+const T1_PAD = { left: 46, right: 14, top: 16, bottom: 34 };
+const T1_W = 680, T1_H = 340;
+const T1_PW = T1_W - T1_PAD.left - T1_PAD.right;
+const T1_PH = T1_H - T1_PAD.top - T1_PAD.bottom;
+
+function buildBattlefieldRuneHTML(d, diff){
+  return `<div class="bf-rune-row">
+    <div class="bf-block">
+      <span class="section-title" style="margin-top:0">Battlefields</span>
+      <div class="pill-row">
+        ${d.battlefields.map(bf=>{
+          const unique = diff && diff.bfStatus[bf]==='unique';
+          return `<span class="pill ${unique?'unique':''}">${bf}${unique?' <span class=\"chip unique\">unique</span>':''}</span>`;
+        }).join('')}
+      </div>
+    </div>
+    <div class="rune-block">
+      <span class="section-title" style="margin-top:0">Rune Base</span>
+      <div class="pill-row">
+        ${Object.entries(d.runes).map(([rn,qty])=>{
+          const color = RUNE_COLOR[rn] || '#777';
+          return `<span class="rune-pill"><span class="rune-dot" style="background:${color}"></span>${qty} ${rn}</span>`;
+        }).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+function buildT1TableHTML(deck){
+  const going2 = sortByEnergyThenPower(deck.main_deck.filter(c=>isTurn1Qualifying(c,3)));
+  const going1Names = new Set(deck.main_deck.filter(c=>isTurn1Qualifying(c,2)).map(c=>c.name));
+  const count1 = deck.main_deck.reduce((s,c)=> s + (isTurn1Qualifying(c,2)?c.qty:0), 0);
+  const count2 = deck.main_deck.reduce((s,c)=> s + (isTurn1Qualifying(c,3)?c.qty:0), 0);
+
+  let rows = '';
+  let dividerShown = false;
+  going2.forEach(c=>{
+    const isFirst = going1Names.has(c.name);
+    if(!isFirst && !dividerShown){
+      rows += `<tr class="t1-divider"><td colspan="4">going second only below</td></tr>`;
+      dividerShown = true;
+    }
+    rows += `<tr>
+      <td class="qty">${c.qty}</td>
+      <td>${c.name}</td>
+      <td class="ctype">${c.type}</td>
+      <td class="cost">${c.energy}</td>
+    </tr>`;
+  });
+
+  return `
+    <div class="section-title" style="margin-top:0">Turn 1 Plays</div>
+    <div class="t1-subtitle"><b>${count1}</b> going first &middot; <b>${count2}</b> going second</div>
+    <table class="decktable"><thead><tr>
+      <th>Qty</th><th>Card</th><th>Type</th><th>Energy</th>
+    </tr></thead><tbody>${rows}</tbody></table>
+  `;
+}
+
+function buildTypeCurveSVG(deck){
+  const xMax = 10;
+  const totalCards = deck.main_deck.reduce((s,c)=>s+c.qty,0);
+  const yMax = niceMax(totalCards);
+  const xScale = x => T1_PAD.left + (x/xMax)*T1_PW;
+  const yScale = y => T1_PAD.top + (1-y/yMax)*T1_PH;
+
+  const series = {
+    Unit: typeCumulativeSeries(deck, 'Unit', xMax),
+    Gear: typeCumulativeSeries(deck, 'Gear', xMax),
+    Spell: typeCumulativeSeries(deck, 'Spell', xMax)
+  };
+  const colors = { Unit: 'var(--type-unit)', Gear: 'var(--type-gear)', Spell: 'var(--type-spell)' };
+
+  let parts = '';
+  const ySteps = 4;
+  for(let i=0;i<=ySteps;i++){
+    const val = (yMax/ySteps)*i;
+    const gy = yScale(val);
+    parts += `<text class="axis-label" x="${T1_PAD.left-8}" y="${gy+3}" text-anchor="end">${Math.round(val)}</text>`;
+  }
+  for(let x=0; x<=xMax; x++){
+    const gx = xScale(x);
+    parts += `<line class="gridline" x1="${gx}" y1="${T1_PAD.top}" x2="${gx}" y2="${T1_H-T1_PAD.bottom}"/>`;
+    parts += `<text class="axis-label" x="${gx}" y="${T1_H-T1_PAD.bottom+16}" text-anchor="middle">${x}</text>`;
+  }
+  parts += `<line class="axis-line" x1="${T1_PAD.left}" y1="${T1_H-T1_PAD.bottom}" x2="${T1_W-T1_PAD.right}" y2="${T1_H-T1_PAD.bottom}"/>`;
+  parts += `<line class="axis-line" x1="${T1_PAD.left}" y1="${T1_PAD.top}" x2="${T1_PAD.left}" y2="${T1_H-T1_PAD.bottom}"/>`;
+  parts += `<text class="axis-title" x="${T1_PAD.left + T1_PW/2}" y="${T1_H-4}" text-anchor="middle">Energy Cost</text>`;
+  parts += `<text class="axis-title" transform="translate(14 ${T1_PAD.top+T1_PH/2}) rotate(-90)" text-anchor="middle">Card Count</text>`;
+
+  Object.entries(series).forEach(([type, pts])=>{
+    if(pts[pts.length-1].y===0) return;
+    parts += `<path d="${stepPathBefore(pts, xScale, yScale, 0, xMax)}" fill="none" stroke="${colors[type]}" stroke-width="2" opacity="0.95"/>`;
+    pts.forEach(p=>{
+      if(p.changed){
+        parts += `<circle cx="${xScale(p.x)}" cy="${yScale(p.y)}" r="3" fill="${colors[type]}"/>`;
+      }
+    });
+  });
+
+  // callout label for the highest-cost card(s): max energy first, then max power as tiebreaker
+  const costed = deck.main_deck.filter(c=>c.energy!==null);
+  if(costed.length){
+    const maxEnergy = Math.max(...costed.map(c=>c.energy));
+    const atMaxEnergy = costed.filter(c=>c.energy===maxEnergy);
+    const maxPower = Math.max(...atMaxEnergy.map(c=>c.power===null?-1:c.power));
+    const topCards = atMaxEnergy.filter(c=>(c.power===null?-1:c.power)===maxPower);
+    const labelText = topCards.map(c=>`${c.qty}x ${c.name.replace(' (Champion)','')}`).join(', ');
+    const topType = topCards[0].type;
+    const anchorSeries = series[topType] || series.Unit;
+    const anchorPoint = anchorSeries.find(p=>p.x===maxEnergy);
+    if(anchorPoint){
+      const px = xScale(maxEnergy);
+      const py = yScale(anchorPoint.y);
+      const labelY = Math.max(T1_PAD.top + 12, py - 40);
+      const color = colors[topType];
+      parts += `<line x1="${px}" y1="${py-6}" x2="${px}" y2="${labelY+8}" stroke="${color}" stroke-width="1" stroke-dasharray="3,3"/>`;
+      parts += `<circle cx="${px}" cy="${py}" r="4" fill="${color}"/>`;
+      parts += `<text x="${px-8}" y="${labelY}" text-anchor="end" style="font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:600; fill:${color}">${labelText}</text>`;
+    }
+  }
+
+  return `
+    <div class="section-title">Energy Curve by Card Type</div>
+    <svg class="cdf-svg" viewBox="0 0 ${T1_W} ${T1_H}">${parts}</svg>
+    <div class="chart-legend">
+      <span class="lg-item"><span class="lg-swatch" style="background:var(--type-unit)"></span>Unit</span>
+      <span class="lg-item"><span class="lg-swatch" style="background:var(--type-gear)"></span>Gear</span>
+      <span class="lg-item"><span class="lg-swatch" style="background:var(--type-spell)"></span>Spell</span>
+    </div>
+  `;
+}
+
+function buildTypeTableHTML(deck, type){
+  const cards = sortByEnergyThenPower(deck.main_deck.filter(c=>c.type===type));
+  const rows = cards.map(c=>`<tr>
+    <td class="qty">${c.qty}</td>
+    <td>${c.name}</td>
+    <td class="cost">${c.energy===null?'&ndash;':c.energy}</td>
+    <td class="cost">${c.power===null?'&ndash;':c.power}</td>
+  </tr>`).join('');
+  return `<table class="decktable compact"><thead><tr>
+    <th>Qty</th><th>Card</th><th>E</th><th>P</th>
+  </tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function buildTurn1SidebarHTML(deck){
+  return `
+    ${buildT1TableHTML(deck)}
+    ${buildTypeCurveSVG(deck)}
+    <div class="section-title">Cards by Type</div>
+    <div class="type-table-grid">
+      <div>
+        <div class="section-label" style="margin-top:0">Spells</div>
+        ${buildTypeTableHTML(deck, 'Spell')}
+      </div>
+      <div>
+        <div class="section-label" style="margin-top:0">Units</div>
+        ${buildTypeTableHTML(deck, 'Unit')}
+      </div>
+      <div>
+        <div class="section-label" style="margin-top:0">Gear</div>
+        ${buildTypeTableHTML(deck, 'Gear')}
+      </div>
+    </div>
+  `;
+}
+
+let CURRENT_DECK_FOR_EXPORT = null;
+let CURRENT_DIFF_FOR_EXPORT = null;
+
+function buildPlainTextLines(d){
+  const champCard = d.main_deck.find(c=>c.name.includes('(Champion)'));
+  const champName = champCard ? champCard.name.replace(' (Champion)','') : null;
+  const rest = d.main_deck.filter(c=>c!==champCard);
+
+  const lines = [];
+  lines.push({text:'Legend:'});
+  lines.push({text:`1 ${d.legend}`});
+  if(champName){
+    lines.push({text:''});
+    lines.push({text:'Champion:'});
+    lines.push({text:`1 ${champName}`, cardName: champCard.name, section:'main'});
+  }
+  lines.push({text:''});
+  lines.push({text:'MainDeck:'});
+  rest.forEach(c=> lines.push({text:`${c.qty} ${c.name}`, cardName:c.name, section:'main'}));
+  lines.push({text:''});
+  lines.push({text:'Battlefields:'});
+  d.battlefields.forEach(bf=> lines.push({text:`1 ${bf}`}));
+  lines.push({text:''});
+  lines.push({text:'Runes:'});
+  Object.entries(d.runes).forEach(([rn,qty])=> lines.push({text:`${qty} ${rn}`}));
+  if(d.sideboard.length){
+    lines.push({text:''});
+    lines.push({text:'Sideboard:'});
+    d.sideboard.forEach(c=> lines.push({text:`${c.qty} ${c.name}`, cardName:c.name, section:'sideboard'}));
+  }
+  return lines;
+}
+
+function openExportModal(){
+  const d = CURRENT_DECK_FOR_EXPORT;
+  if(!d) return;
+
+  document.getElementById('export-title').textContent = d.deck_name;
+  document.getElementById('export-author').textContent = `${d.authors} \u00b7 ${d.date}`;
+
+  document.getElementById('export-text-display').textContent = buildPlainTextLines(d).map(l=>l.text).join('\n');
+  document.getElementById('export-copy-btn').textContent = 'Copy to Clipboard';
+
+  document.getElementById('export-modal-overlay').style.display = 'flex';
+}
+
+function closeExportModal(){
+  document.getElementById('export-modal-overlay').style.display = 'none';
+}
+
+function copyExportText(){
+  const d = CURRENT_DECK_FOR_EXPORT;
+  if(!d) return;
+  const text = buildPlainTextLines(d).map(l=>l.text).join('\n');
+  const btn = document.getElementById('export-copy-btn');
+
+  function showCopied(){
+    btn.textContent = 'Copied!';
+    setTimeout(()=>{ btn.textContent = 'Copy to Clipboard'; }, 1500);
+  }
+
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(showCopied).catch(()=>{
+      fallbackCopy(text, showCopied);
+    });
+  } else {
+    fallbackCopy(text, showCopied);
+  }
+}
+
+function fallbackCopy(text, cb){
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try{ document.execCommand('copy'); cb(); }catch(e){}
+  document.body.removeChild(ta);
+}
+
+document.getElementById('export-modal-overlay').addEventListener('click', (e)=>{
+  if(e.target.id === 'export-modal-overlay') closeExportModal();
+});
+document.addEventListener('keydown', (e)=>{
+  if(e.key === 'Escape') closeExportModal();
+});
+
+</script>
+</body>
+</html>
